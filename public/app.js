@@ -151,7 +151,7 @@ async function orbitCheckUpdate(){
   $("#updateBanner")?.classList.remove("hidden");
   $("#updateLater").onclick=()=>{if(!remote.force)localStorage.setItem("orbit_update_snooze_until",String(Date.now()+86400000));orbitHideUpdate();};
   $("#updateNow").onclick=async()=>{
-   if(orbitIsAndroid){window.OrbitEngine.openWebsite(ORBIT_RELEASE_URL);return;}
+   if(orbitIsAndroid){window.OrbitEngine.openWebsite("https://github.com/Reiner955dev/NOVA-AI/releases/download/v"+version+"/Orbit-AI-v"+version+".apk");return;}
    localStorage.setItem("orbit_update_applied",version);
    localStorage.setItem("orbit_update_retry","0");
    await orbitClearWebCaches();
