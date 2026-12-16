@@ -22,7 +22,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Validate JavaScript and version files\n        run: |\n          node --check public/app.js\n          node --check android/app/src/main/assets/www/app.js\n          node --check android/app/src/main/assets/www/auth.js\n          node -e \"JSON.parse(require(\x27fs\x27).readFileSync(\x27public/version.json\x27,\x27utf8\x27)); JSON.parse(require(\x27fs\x27).readFileSync(\x27android/app/src/main/assets/www/version.json\x27,\x27utf8\x27))\"\n\n      - name: Set up Java
+      - name: Validate JavaScript and version files
+        run: |
+          node --check public/app.js
+          node --check android/app/src/main/assets/www/app.js
+          node --check android/app/src/main/assets/www/auth.js
+          node -e 'const fs=require("fs"); JSON.parse(fs.readFileSync("public/version.json","utf8")); JSON.parse(fs.readFileSync("android/app/src/main/assets/www/version.json","utf8"));'
+
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
