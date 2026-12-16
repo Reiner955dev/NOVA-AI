@@ -117,6 +117,7 @@ public final class OrbitEngine {
   String s=value;
   s=s.replaceAll("(?i)(password|contrase(?:ñ|n)a|token|api[_ -]?key|secret|authorization)\\s*[:=]\\s*([^\\s,;]+)","$1=[REDACTADO]");
   s=s.replaceAll("(?i)Bearer\\s+[A-Za-z0-9._~+/-]+=*","Bearer [REDACTADO]");
+  s=s.replaceAll("(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----","[CLAVE PRIVADA REDACTADA]");
   s=s.replaceAll("\\b(?:gh[pousr]_[A-Za-z0-9_]{12,}|github_pat_[A-Za-z0-9_]{12,}|sk-[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,})\\b","[SECRETO REDACTADO]");
   return s;
  }
