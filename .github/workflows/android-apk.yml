@@ -111,6 +111,7 @@ jobs:
             
             Si encuentras un problema, indica el modelo de teléfono, versión de Android y el paso donde ocurre. No compartas contraseñas, tokens ni datos privados.
           generate_release_notes: false
+          overwrite_files: true
           fail_on_unmatched_files: true
           files: |
             release/Orbit-AI-v1.0.8.apk
