@@ -50,3 +50,22 @@ La interfaz ahora exige autenticación antes de mostrar el chat. El módulo `and
 6. Publica por HTTPS y prueba cada proveedor. Google OAuth en Android WebView puede requerir integración nativa de Google Sign-In; el flujo web con ventana emergente no está garantizado dentro de todos los WebView.
 
 **Estado importante:** hasta configurar Firebase y autorizar los dominios, la app muestra la pantalla de acceso y bloquea el chat. No se acepta una sesión falsa ni se simula el envío de SMS. El correo usa contraseña; la recuperación de contraseña y el selector visual de todos los prefijos telefónicos aún requieren una siguiente iteración. Las credenciales de Firebase del cliente identifican el proyecto, pero las reglas de seguridad y las restricciones del proyecto deben configurarse en Firebase Console.
+
+
+## Orbit AI 1.1.0 — correcciones móviles y actualizador
+
+La versión web vive en `public/` y la aplicación Android empaqueta la misma interfaz en `android/app/src/main/assets/www/`. Los cambios de esta versión se aplican a ambas copias.
+
+- Cabecera móvil con reserva superior de área segura y viewport dinámico `100dvh`.
+- Composer con reserva inferior para navegación Android por gestos o tres botones.
+- Iconos SVG para micrófono y envío; el envío muestra detener mientras se prepara una respuesta.
+- Acciones accesibles bajo respuestas: copiar, lectura en voz alta, regenerar y valorar.
+- Fila de estado con hora local, región, conectividad y batería cuando el navegador expone esos datos.
+- `public/version.json` se sirve en la ruta `/version.json`; la app Android consulta la copia remota pública de ese archivo.
+- Comprobación al abrir, al volver a primer plano, al recuperar conexión y cada 30 minutos. El aviso puede posponerse 24 horas, salvo actualización obligatoria.
+- En web, actualizar limpia Cache Storage y registros de Service Worker, conserva localStorage y recarga con una URL nueva. En Android, abre la descarga APK de la versión publicada.
+- El actualizador no borra chats, perfil ni recuerdos guardados.
+
+### Validación
+
+GitHub Actions ejecuta `node --check` sobre los scripts de ambas plataformas y valida los JSON antes de compilar el APK. La prueba real de distribución 360×800 con los dos modos de navegación requiere ejecutarse en un emulador o teléfono Android; no se afirma que se haya probado en un dispositivo físico desde este cambio.
