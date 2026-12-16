@@ -252,3 +252,18 @@ body{padding-top:0!important}
  .composer-wrap{padding-bottom:var(--safe-bottom)}
 }
 .modal-logo{display:none!important}
+
+/* Orbit AI — menú de opciones, biblioteca y ajustes de voz */
+.top-actions{position:relative}
+.more-menu{position:absolute;z-index:90;right:12px;top:calc(56px + var(--safe-top));width:190px;padding:6px;border:1px solid #414248;border-radius:14px;background:#2d2e34;box-shadow:0 12px 32px #0007}
+.more-menu button{display:flex;width:100%;align-items:center;text-align:left;padding:12px;border:0;border-radius:9px;background:transparent;color:#eee;font-size:13px}
+.more-menu button:active,.more-menu button:hover{background:#414248}
+.setting-label{display:block;margin:15px 0 8px;color:#c9c9d0;font-size:12px;font-weight:600}
+.settings-select{width:100%;min-height:44px;padding:0 12px;border:1px solid #45464d;border-radius:10px;background:#202126;color:#eee;font:13px Inter,system-ui,sans-serif}
+.setting-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.setting-two input{width:100%;accent-color:#ddd}
+.setting-two small{color:#aaa;font-size:11px}
+.settings-row{display:flex;align-items:center;gap:12px;width:100%;padding:14px 2px;border:0;border-top:1px solid #3d3e44;background:transparent;color:#ddd;text-align:left}
+.settings-row span:nth-child(2){display:grid;gap:4px;flex:1}
+.settings-row small{font-size:11px;color:#999}
+@media(max-width:420px){.more-menu{right:8px}.setting-two{gap:10px}}
