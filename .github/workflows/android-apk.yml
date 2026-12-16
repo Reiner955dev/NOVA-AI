@@ -73,7 +73,8 @@ jobs:
             - Se redactan patrones habituales de contraseñas, tokens y claves antes de procesar mensajes y recuerdos.
             - Se desactiva la copia de seguridad automática de Android para evitar que los datos de la app se incluyan en backups del sistema.
             - Se añade apertura explícita de búsquedas web y enlaces HTTPS/HTTP en el navegador externo.
-            - Las búsquedas solo envían la consulta que el usuario escribe; no se adjuntan recuerdos ni historial del chat.
+            - Las búsquedas solo envían la consulta que el usuario escribe al buscador externo; no se adjuntan recuerdos ni historial del chat.
+            - El reconocimiento de voz utiliza el servicio de voz configurado en Android; su tratamiento de audio depende de ese proveedor y de los ajustes del dispositivo.
             - Los recuerdos explícitos y mensajes recientes se envían como contexto para dar continuidad a la conversación.
             - El usuario puede guardar recuerdos escribiendo «Recuerda que…» y consultarlos preguntando «¿Qué recuerdas?».
             - Los recuerdos permanecen en el almacenamiento local del dispositivo y pueden revisarse o eliminarse desde Memoria. No guardes credenciales ni secretos.
