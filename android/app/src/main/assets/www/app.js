@@ -17,7 +17,7 @@ function renderRecent(){$("#recentChats").innerHTML=chats.slice().reverse().slic
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function startChat(){activeChat={id:Date.now(),title:"Nuevo chat",model:selected,messages:[]};chats.push(activeChat);save();$("#messages").innerHTML="";$("#welcome").classList.remove("hidden");renderRecent();showView("chat");}
 function loadChat(id){activeChat=chats.find(c=>c.id===id);if(!activeChat)return;selected=activeChat.model||"core";chooseModel(selected);$("#messages").innerHTML="";$("#welcome").classList.toggle("hidden",activeChat.messages.length>0);activeChat.messages.forEach(m=>addMessage(m.text,m.role,false));showView("chat");}
-function addMessage(text,role,persist=true){$("#welcome").classList.add("hidden");const wrap=document.createElement("div");wrap.className="message "+role;const av=document.createElement("div");av.className="msg-avatar";av.textContent=role==="user"?"T":"✧";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;wrap.append(av,bubble);if(role==="assistant"){const read=document.createElement("button");read.className="tool-btn read-aloud";read.textContent="🔊 Leer";read.onclick=()=>orbitSpeak(text);bubble.append(read);}$("#messages").append(wrap);$("#chatArea").scrollTop=$("#chatArea").scrollHeight;if(persist&&activeChat){activeChat.messages.push({text,role});if(role==="user"&&activeChat.messages.filter(x=>x.role==="user").length===1)activeChat.title=text.slice(0,34);activeChat.model=selected;save();renderRecent();}}
+function addMessage(text,role,persist=true){$("#welcome").classList.add("hidden");const wrap=document.createElement("div");wrap.className="message "+role;const av=document.createElement("div");av.className="msg-avatar";av.textContent=role==="user"?"T":"✧";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;wrap.append(av,bubble);if(role==="assistant"){const read=document.createElement("button");read.className="tool-btn read-aloud";read.textContent="🔊 Leer";read.onclick=()=>orbitReadText(text);bubble.append(read);}$("#messages").append(wrap);$("#chatArea").scrollTop=$("#chatArea").scrollHeight;if(persist&&activeChat){activeChat.messages.push({text,role});if(role==="user"&&activeChat.messages.filter(x=>x.role==="user").length===1)activeChat.title=text.slice(0,34);activeChat.model=selected;save();renderRecent();}}
 function send(){const input=$("#promptInput"),text=input.value.trim();if(!text)return;if(!activeChat)startChat();addMessage(text,"user");input.value="";input.style.height="auto";const model=currentModel();const wait=document.createElement("div");wait.className="message";wait.id="thinking";wait.innerHTML='<div class="msg-avatar">✧</div><div class="bubble">Preparando respuesta…</div>';$("#messages").append(wait);setTimeout(()=>{wait.remove();const reply=window.OrbitEngine?window.OrbitEngine.generate(text,model.id):"Orbit Engine Local funciona dentro del APK de Android. Abre la aplicación instalada para usar el motor sin conexión.";addMessage(reply,"assistant");},550);}
 function renderMemories(){$("#memoryList").innerHTML=memories.map((m,i)=>`<div class="memory-item"><span>▤ &nbsp;${escapeHtml(m)}</span><button data-remove-memory="${i}" aria-label="Eliminar recuerdo">Eliminar</button></div>`).join("");$("#memoryEmpty").classList.toggle("hidden",memories.length>0);}
 function updateResources(){let usage=0;try{usage=new Blob(Object.values(localStorage)).size;}catch{}const kb=usage/1024;$("#storageValue").textContent=kb<1024?kb.toFixed(1)+" KB":(kb/1024).toFixed(2)+" MB";$("#storageDetail").textContent=kb.toFixed(1)+" KB utilizados (estimación)";$("#storageBar").style.width=Math.min(100,kb/50)+"%";if(performance.memory){const used=performance.memory.usedJSHeapSize/1048576,limit=performance.memory.jsHeapSizeLimit/1048576;$("#heapValue").textContent=used.toFixed(1)+" MB";$("#heapDetail").textContent=used.toFixed(1)+" MB usados de "+limit.toFixed(0)+" MB reportados";$("#heapBar").style.width=Math.min(100,used/limit*100)+"%";}else{$("#heapValue").textContent="No disponible";$("#heapDetail").textContent="Este navegador no expone el heap JS";$("#heapBar").style.width="0%";}}
@@ -207,7 +207,7 @@ $("#messages")?.addEventListener("click",async event=>{
    button.dataset.reading="false";button.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Zm13-1a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg>';
   }else{
    button.dataset.reading="true";button.innerHTML='<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>';
-   orbitSpeak(text);
+   orbitReadText(text);
    if("speechSynthesis"in window)speechSynthesis.onend=()=>{button.dataset.reading="false";};
    setTimeout(()=>{button.dataset.reading="false";button.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Zm13-1a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg>';},30000);
   }
@@ -225,7 +225,8 @@ function orbitStatusRefresh(){
  if(country){
   const locale=(navigator.language||"es").split("-")[1]||"";
   const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
-  country.textContent=locale||zone.split("/").pop()?.replace(/_/g," ")||"Local";
+  const zones={"America/Managua":"Nicaragua","America/Costa_Rica":"Costa Rica","America/Mexico_City":"México","America/Guatemala":"Guatemala","America/Tegucigalpa":"Honduras","America/El_Salvador":"El Salvador"};
+  country.textContent=zones[zone]||locale||zone.split("/").pop()?.replace(/_/g," ")||"Local";
  }
  const network=$("#networkState");
  if(network)network.textContent=navigator.onLine?(navigator.connection?.effectiveType||"Conectado"):"Sin red";
@@ -265,7 +266,7 @@ async function orbitCheckUpdate(){
    if(retries>=2)return;
    localStorage.setItem("orbit_update_retry",String(retries+1));
    await orbitClearWebCaches();
-   setTimeout(()=>location.reload(),250);
+   setTimeout(()=>location.replace(location.pathname+"?orbit_refresh="+Date.now()+location.hash),250);
    return;
   }
   $("#updateTitle").textContent="Nueva versión disponible · "+version;
@@ -277,7 +278,7 @@ async function orbitCheckUpdate(){
    localStorage.setItem("orbit_update_applied",version);
    localStorage.setItem("orbit_update_retry","0");
    await orbitClearWebCaches();
-   location.reload();
+   location.replace(location.pathname+"?orbit_refresh="+Date.now()+location.hash);
   };
  }catch{/* Sin conexión o fallo remoto: no interrumpir al usuario. */}
 }
