@@ -66,7 +66,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
  @Override public void onCreate(Bundle b){super.onCreate(b);
   WindowCompat.setDecorFitsSystemWindows(getWindow(),true);
   getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-  getWindow().setStatusBarColor(Color.rgb(11,13,18));getWindow().setNavigationBarColor(Color.rgb(11,13,18));
+  // Las barras del sistema permanecen fuera del contenido WebView; Android aplica los insets al WebView.\n  getWindow().setStatusBarColor(Color.rgb(33,33,33));getWindow().setNavigationBarColor(Color.rgb(33,33,33));
   assetLoader=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
   webView=new WebView(this);webView.setBackgroundColor(Color.rgb(11,13,18));WebSettings s=webView.getSettings();
   s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setDatabaseEnabled(true);s.setLoadsImagesAutomatically(true);
@@ -81,7 +81,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   });
   ViewCompat.requestApplyInsets(webView);
   tts=new TextToSpeech(this,this);webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
-  checkForUpdates();
+  // Las actualizaciones se consultan desde el módulo web compartido (version.json), sin duplicar avisos nativos.
  }
 
  private void openExternalUrl(String url){
