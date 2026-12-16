@@ -74,9 +74,11 @@ send=function(){
  if($("#thinking"))orbitSetBusy(true);
 };
 $("#sendBtn")?.addEventListener("click",()=>{if(window.orbitBusy)send();});
+$("#sendBtn")?.addEventListener("click",event=>{if(window.orbitBusy){event.stopImmediatePropagation();send();}},true);
 if($("#messages")){
  new MutationObserver(()=>{
-  if(window.orbitBusy&&!$("#thinking"))orbitSetBusy(false);
+  if($("#thinking")&&!window.orbitBusy)orbitSetBusy(true);
+  else if(window.orbitBusy&&!$("#thinking"))orbitSetBusy(false);
  }).observe($("#messages"),{childList:true});
 }
 const orbitBaseAddMessage=addMessage;
