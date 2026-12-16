@@ -35,7 +35,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
  private WebView webView; private WebViewAssetLoader assetLoader;
  private TextToSpeech tts; private SpeechRecognizer recognizer; private boolean ttsReady=false;
  public final class OrbitBridge {
-  @JavascriptInterface public String generate(String prompt,String model){return OrbitEngine.generate(prompt,model);}
+  @JavascriptInterface public String generate(String prompt,String model,String context){return OrbitEngine.generate(prompt,model,context);}
+  @JavascriptInterface public String generate(String prompt,String model){return OrbitEngine.generate(prompt,model,"");}
   @JavascriptInterface public String version(){return OrbitEngine.version();}
   @JavascriptInterface public void speak(String text){runOnUiThread(()->{if(ttsReady)tts.speak(text==null?"":text,TextToSpeech.QUEUE_FLUSH,null,"orbit-tts");else voiceEvent("onError","La voz todavía se prepara.");});}
   @JavascriptInterface public void stopSpeaking(){runOnUiThread(()->{if(tts!=null)tts.stop();});}
