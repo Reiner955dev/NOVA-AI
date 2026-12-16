@@ -18,6 +18,8 @@ import android.net.Uri;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import androidx.webkit.WebViewAssetLoader;
+import androidx.core.view.WindowCompat;
+import android.view.WindowManager;
 import androidx.webkit.WebViewClientCompat;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -45,6 +47,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   @Override @SuppressWarnings("deprecation") public WebResourceResponse shouldInterceptRequest(WebView v,String u){return assetLoader.shouldInterceptRequest(Uri.parse(u));}
  }
  @Override public void onCreate(Bundle b){super.onCreate(b);
+  WindowCompat.setDecorFitsSystemWindows(getWindow(),true);
+  getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
   getWindow().setStatusBarColor(Color.rgb(11,13,18));getWindow().setNavigationBarColor(Color.rgb(11,13,18));
   assetLoader=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
   webView=new WebView(this);webView.setBackgroundColor(Color.rgb(11,13,18));WebSettings s=webView.getSettings();
