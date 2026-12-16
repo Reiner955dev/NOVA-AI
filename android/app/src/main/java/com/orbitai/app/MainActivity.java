@@ -1,6 +1,7 @@
 package com.orbitai.app;
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -20,6 +21,11 @@ import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
 import java.util.ArrayList;
 import java.util.Locale;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity implements TextToSpeech.OnInitListener {
@@ -46,7 +52,58 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   webView.addJavascriptInterface(new OrbitBridge(),"OrbitEngine");webView.setWebViewClient(new LocalContentClient());webView.setWebChromeClient(new WebChromeClient());
   setContentView(webView);tts=new TextToSpeech(this,this);webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
+  checkForUpdates();
  }
+
+ private void checkForUpdates(){
+  new Thread(()->{
+   HttpURLConnection connection=null;
+   try{
+    URL url=new URL("https://api.github.com/repos/Reiner955dev/NOVA-AI/releases/latest");
+    connection=(HttpURLConnection)url.openConnection();connection.setRequestMethod("GET");
+    connection.setConnectTimeout(8000);connection.setReadTimeout(8000);
+    connection.setRequestProperty("Accept","application/vnd.github+json");
+    connection.setRequestProperty("User-Agent","Orbit-AI-Android");
+    if(connection.getResponseCode()!=200)return;
+    BufferedReader reader=new BufferedReader(new InputStreamReader(connection.getInputStream()));
+    StringBuilder body=new StringBuilder();String line;while((line=reader.readLine())!=null)body.append(line);reader.close();
+    JSONObject release=new JSONObject(body.toString());
+    String latest=release.optString("tag_name","").replaceFirst("^[vV]","");
+    String current=BuildConfig.VERSION_NAME;
+    JSONArray assets=release.optJSONArray("assets");String apkUrl=null;
+    if(assets!=null)for(int i=0;i<assets.length();i++){
+     JSONObject asset=assets.getJSONObject(i);String name=asset.optString("name","");
+     if(name.toLowerCase(Locale.ROOT).endsWith(".apk")){apkUrl=asset.optString("browser_download_url",null);break;}
+    }
+    if(apkUrl==null||latest.isEmpty()||compareVersions(latest,current)<=0)return;
+    final String releaseVersion=latest,downloadUrl=apkUrl;
+    runOnUiThread(()->new AlertDialog.Builder(MainActivity.this)
+      .setTitle("Actualización de Orbit AI")
+      .setMessage("Hay una nueva versión disponible ("+releaseVersion+"). Tu versión actual es "+current+". ¿Quieres descargarla ahora?")
+      .setNegativeButton("Más tarde",(dialog,which)->dialog.dismiss())
+      .setPositiveButton("Actualizar",(dialog,which)->{
+       try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(downloadUrl)));}
+       catch(Exception e){new AlertDialog.Builder(MainActivity.this).setMessage("No se pudo abrir la descarga.").setPositiveButton("Aceptar",null).show();}
+      }).setCancelable(true).show());
+   }catch(Exception ignored){
+    // El chequeo es opcional: si no hay conexión, Orbit sigue funcionando localmente.
+   }finally{if(connection!=null)connection.disconnect();}
+  }).start();
+ }
+ private int compareVersions(String a,String b){
+  String[] left=a.split("\\."),right=b.split("\\.");
+  for(int i=0;i<Math.max(left.length,right.length);i++){
+   int x=i<left.length?parseVersionPart(left[i]):0;
+   int y=i<right.length?parseVersionPart(right[i]):0;
+   if(x!=y)return Integer.compare(x,y);
+  }
+  return 0;
+ }
+ private int parseVersionPart(String value){
+  String digits=value.replaceAll("[^0-9].*$","");
+  try{return digits.isEmpty()?0:Integer.parseInt(digits);}catch(Exception e){return 0;}
+ }
+
  @Override public void onInit(int status){if(status==TextToSpeech.SUCCESS){ttsReady=true;tts.setLanguage(new Locale("es","ES"));}}
  private void beginListening(){
   if(!SpeechRecognizer.isRecognitionAvailable(this)){voiceEvent("onError","El reconocimiento de voz no está disponible.");return;}
