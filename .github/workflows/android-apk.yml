@@ -62,7 +62,43 @@ jobs:
           tag_name: v1.0.6
           name: Orbit AI v1.0.6
           target_commitish: ${{ github.sha }}
-          generate_release_notes: true
+          body: |
+            ## Orbit AI 1.0.6 — actualización de estabilidad
+            
+            Esta versión corrige problemas que podían impedir que Orbit AI terminara de iniciar y prepara el comprobador de actualizaciones de GitHub.
+            
+            ### ✨ Novedades y mejoras
+            - Se añade una comprobación de nuevas versiones publicadas en GitHub Releases al abrir la aplicación.
+            - Si hay una versión superior disponible, Orbit muestra un aviso con la opción de abrir la descarga oficial.
+            - La versión instalada se consulta desde Android Package Manager, evitando depender de una clase de compilación que no estaba disponible.
+            - Se conserva el funcionamiento local de la aplicación si no hay conexión o GitHub no responde.
+            - Se mantiene la interfaz móvil, el perfil local con avatar y las opciones de voz y lectura en voz alta incorporadas en esta línea de desarrollo.
+            
+            ### 🛠️ Correcciones
+            - Se corrige el acceso a un botón de tema opcional que podía provocar un error JavaScript durante el inicio.
+            - Se corrige la lectura del número de versión usado por el actualizador.
+            - Se verifica que el APK exista antes de adjuntarlo a la publicación.
+            - Se genera un archivo SHA-256 para comprobar la integridad del APK descargado.
+            
+            ### 📲 Instalación
+            1. Descarga `Orbit-AI-v1.0.6.apk` desde los archivos de esta publicación.
+            2. Abre el archivo en tu dispositivo Android.
+            3. Sigue la confirmación de instalación de Android.
+            4. Si Android indica que la firma no coincide con una versión instalada, no desinstales todavía si necesitas conservar los datos; esa limitación debe resolverse con una firma de publicación estable.
+            
+            ### ℹ️ Compatibilidad y notas
+            - Paquete Android: `com.orbitai.app`
+            - Android mínimo: 6.0 (API 23).
+            - Esta compilación se genera como APK debug para pruebas.
+            - El actualizador avisa y abre la descarga; Android siempre requiere que la persona confirme la instalación.
+            - El inicio de sesión real con Google no está habilitado todavía: requiere configurar credenciales OAuth de Android.
+            
+            ### 📦 Archivos
+            - `Orbit-AI-v1.0.6.apk`: aplicación Android.
+            - `SHA256SUMS.txt`: suma SHA-256 del APK.
+            
+            Si encuentras un problema, indica el modelo de teléfono, versión de Android y el paso donde ocurre. No compartas contraseñas, tokens ni datos privados.
+          generate_release_notes: false
           fail_on_unmatched_files: true
           files: |
             release/Orbit-AI-v1.0.6.apk
