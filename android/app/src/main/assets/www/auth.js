@@ -63,6 +63,7 @@ function setEmailMode(mode) {
     ? "Ya tengo una cuenta · Iniciar sesión"
     : "Crear una cuenta nueva";
   $("#displayNameField").classList.toggle("hidden", mode !== "register");
+  $("#displayName").classList.toggle("hidden", mode !== "register");
 }
 function showPanel(name) {
   ["emailPanel", "phonePanel"].forEach(id => $("#" + id).classList.toggle("hidden", id !== name));
