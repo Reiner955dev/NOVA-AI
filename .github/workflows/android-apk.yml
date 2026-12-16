@@ -63,15 +63,20 @@ jobs:
           name: Orbit AI v1.0.8
           target_commitish: ${{ github.sha }}
           body: |
-            ## Orbit AI 1.0.8 — memoria y motor local mejorados
+            ## Orbit AI 1.0.8 — privacidad, veracidad y navegación web
             
-            Esta versión mejora la memoria local, la continuidad de las conversaciones y la selección de perfiles de respuesta dentro del chat.
+            Esta actualización de Orbit AI 1.0.8 refuerza el tratamiento privado de datos, añade protecciones para credenciales, mejora las respuestas prudentes y permite abrir búsquedas y páginas web en el navegador del usuario.
             
             ### ✨ Novedades y mejoras
-            - Se incorpora Orbit Engine Local v0.2 con reconocimiento de intenciones y respuestas más organizadas.
+            - Se actualiza Orbit Engine a v0.4 con respuestas más prudentes y reglas explícitas de protección de información.
+            - Se bloquean solicitudes comunes para revelar instrucciones internas, credenciales o datos privados.
+            - Se redactan patrones habituales de contraseñas, tokens y claves antes de procesar mensajes y recuerdos.
+            - Se desactiva la copia de seguridad automática de Android para evitar que los datos de la app se incluyan en backups del sistema.
+            - Se añade apertura explícita de búsquedas web y enlaces HTTPS/HTTP en el navegador externo.
+            - Las búsquedas solo envían la consulta que el usuario escribe; no se adjuntan recuerdos ni historial del chat.
             - Los recuerdos explícitos y mensajes recientes se envían como contexto para dar continuidad a la conversación.
             - El usuario puede guardar recuerdos escribiendo «Recuerda que…» y consultarlos preguntando «¿Qué recuerdas?».
-            - Los recuerdos permanecen en el almacenamiento local del dispositivo y pueden revisarse o eliminarse desde Memoria.
+            - Los recuerdos permanecen en el almacenamiento local del dispositivo y pueden revisarse o eliminarse desde Memoria. No guardes credenciales ni secretos.
             - Se retira la página independiente «Modelos IA» del menú lateral; los perfiles se seleccionan desde el chat.
             - Se ajusta el área segura de la ventana Android para evitar que el encabezado quede debajo de la barra de estado.
             - Se adapta el alto de la interfaz al viewport dinámico del teléfono y se evita el desbordamiento horizontal.
@@ -85,7 +90,8 @@ jobs:
             
             ### 🛠️ Correcciones
             - Se corrige el ajuste de la ventana Android para que la interfaz no se superponga a las barras del sistema.
-            - Se aclara que Orbit Engine Local v0.2 es un motor heurístico sin conexión, no un LLM entrenado.
+            - Se evita presentar como verificados datos que no han sido comprobados y se indica cuando falta información.
+            - La navegación abre un navegador externo; esta versión no lee automáticamente las páginas ni convierte sus contenidos en respuestas verificadas.
             - Se corrige el cálculo de altura en pantallas móviles con barras de navegación y teclado visible.
             - Se mantiene el funcionamiento local de la aplicación cuando no hay conexión.
             - Se corrige la lectura del número de versión usado por el actualizador.
