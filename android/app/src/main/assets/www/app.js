@@ -81,8 +81,17 @@ function orbitRedactSecrets(value){
  s=s.replace(/Bearer\s+[A-Za-z0-9._~+/-]+=*/gi,"Bearer [REDACTADO]");
  s=s.replace(/\b(?:gh[pousr]_[A-Za-z0-9_]{12,}|github_pat_[A-Za-z0-9_]{12,}|sk-[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,})\b/g,"[SECRETO REDACTADO]");
  s=s.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,"[CLAVE PRIVADA REDACTADA]");
+ s=s.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,"[CLAVE PRIVADA REDACTADA]");
  return s;
 }
+// Migrate old saved chats and memories through the same redaction before rendering or reuse.
+let orbitHadRedactions=false;
+memories=memories.map(item=>{const safe=orbitRedactSecrets(item);if(safe!==item)orbitHadRedactions=true;return safe;});
+chats=chats.map(chat=>({...chat,messages:(chat.messages||[]).map(message=>{const safe=orbitRedactSecrets(message.text);if(safe!==message.text)orbitHadRedactions=true;return {...message,text:safe};})}));
+localStorage.setItem("orbit_memories",JSON.stringify(memories));
+localStorage.setItem("orbit_chats",JSON.stringify(chats));
+renderMemories();renderRecent();
+if(orbitHadRedactions)toast("Se ocultaron credenciales que estaban guardadas anteriormente.");
 const orbitOriginalAddMessage=addMessage;
 addMessage=function(text,role){return orbitOriginalAddMessage(orbitRedactSecrets(text),role);};
 send=function(){
