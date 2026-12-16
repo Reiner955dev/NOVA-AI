@@ -142,3 +142,144 @@ send=function(){
   addMessage(reply,"assistant");
  },120);
 };
+\n
+/* Orbit AI 1.1.0 — barra de estado, acciones de respuesta y actualizador */
+const APP_VERSION="1.1.0";
+const ORBIT_VERSION_URL="https://raw.githubusercontent.com/Reiner955dev/NOVA-AI/release/v1.0.0/public/version.json";
+const ORBIT_RELEASE_URL="https://github.com/Reiner955dev/NOVA-AI/releases/download/v1.1.0/Orbit-AI-v1.1.0.apk";
+const orbitIsAndroid=!!(window.OrbitEngine&&typeof window.OrbitEngine.openWebsite==="function");
+function orbitSetBusy(value){
+ window.orbitBusy=!!value;
+ const button=$("#sendBtn");if(!button)return;
+ button.innerHTML=value
+  ?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>'
+  :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+ button.setAttribute("aria-label",value?"Detener":"Enviar");
+ button.title=value?"Detener respuesta":"Enviar";
+ button.disabled=!value&&!$("#promptInput").value.trim();
+}
+function orbitUpdateSendState(){if(!window.orbitBusy)orbitSetBusy(false);}
+$("#promptInput")?.addEventListener("input",orbitUpdateSendState);
+const orbitBaseSend=send;
+send=function(){
+ if(window.orbitBusy){
+  if(window.orbitReplyTimer)clearTimeout(window.orbitReplyTimer);
+  $("#thinking")?.remove();
+  orbitSetBusy(false);
+  toast("Respuesta detenida.");
+  return;
+ }
+ if(!$("#promptInput").value.trim())return;
+ orbitBaseSend();
+ if($("#thinking"))orbitSetBusy(true);
+};
+$("#sendBtn")?.addEventListener("click",()=>{if(window.orbitBusy)send();});
+if($("#messages")){
+ new MutationObserver(()=>{
+  if(window.orbitBusy&&!$("#thinking"))orbitSetBusy(false);
+ }).observe($("#messages"),{childList:true});
+}
+const orbitBaseAddMessage=addMessage;
+addMessage=function(message,role,persist=true){
+ orbitBaseAddMessage(message,role,persist);
+ if(role!=="assistant")return;
+ const wrap=$("#messages")?.lastElementChild;if(!wrap)return;
+ wrap.querySelector(".read-aloud")?.remove();
+ if(wrap.querySelector(".message-actions"))return;
+ const actions=document.createElement("div");actions.className="message-actions";
+ actions.innerHTML='<button class="message-action" data-action="copy" aria-label="Copiar respuesta" title="Copiar"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><button class="message-action" data-action="speak" aria-label="Leer en voz alta" title="Leer en voz alta"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Zm13-1a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg></button><button class="message-action" data-action="regenerate" aria-label="Regenerar respuesta" title="Regenerar"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg></button><button class="message-action" data-action="like" aria-label="Me gusta" aria-pressed="false" title="Me gusta"><svg viewBox="0 0 24 24"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c2 0 3 1 3 3l-1 5h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/></svg></button>';
+ wrap.append(actions);
+};
+$("#messages")?.addEventListener("click",async event=>{
+ const button=event.target.closest("[data-action]");if(!button)return;
+ const wrap=button.closest(".message"),text=wrap?.querySelector(".bubble")?.childNodes[0]?.textContent?.trim()||"";
+ const action=button.dataset.action;
+ if(action==="copy"){
+  try{await navigator.clipboard.writeText(text);toast("Respuesta copiada.");}
+  catch{const area=document.createElement("textarea");area.value=text;document.body.append(area);area.select();document.execCommand("copy");area.remove();toast("Respuesta copiada.");}
+ }else if(action==="speak"){
+  if(button.dataset.reading==="true"){
+   if(window.OrbitEngine?.stopSpeaking)window.OrbitEngine.stopSpeaking();
+   if("speechSynthesis"in window)speechSynthesis.cancel();
+   button.dataset.reading="false";button.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Zm13-1a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg>';
+  }else{
+   button.dataset.reading="true";button.innerHTML='<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>';
+   orbitSpeak(text);
+   if("speechSynthesis"in window)speechSynthesis.onend=()=>{button.dataset.reading="false";};
+   setTimeout(()=>{button.dataset.reading="false";button.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Zm13-1a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg>';},30000);
+  }
+ }else if(action==="regenerate"){
+  const last=[...document.querySelectorAll(".message.user .bubble")].pop();
+  if(last){$("#promptInput").value=last.textContent;orbitUpdateSendState();send();}
+ }else if(action==="like"){
+  const liked=button.getAttribute("aria-pressed")!=="true";button.setAttribute("aria-pressed",String(liked));toast(liked?"Gracias por tu valoración.":"Valoración retirada.");
+ }
+});
+function orbitStatusRefresh(){
+ const now=new Date();
+ const time=$("#statusTime"),country=$("#statusCountry");
+ if(time)time.textContent=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit"}).format(now);
+ if(country){
+  const locale=new Intl.Locale(navigator.language||"es").region;
+  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
+  country.textContent=locale||zone.split("/").pop()?.replace(/_/g," ")||"Local";
+ }
+ const network=$("#networkState");
+ if(network)network.textContent=navigator.onLine?(navigator.connection?.effectiveType||"Conectado"):"Sin red";
+}
+orbitStatusRefresh();setInterval(orbitStatusRefresh,15000);
+window.addEventListener("online",orbitStatusRefresh);window.addEventListener("offline",orbitStatusRefresh);
+if(navigator.getBattery){
+ navigator.getBattery().then(battery=>{
+  const draw=()=>{$("#batteryState").textContent=Math.round(battery.level*100)+"%";};
+  draw();battery.addEventListener("levelchange",draw);battery.addEventListener("chargingchange",draw);
+ }).catch(()=>{if($("#batteryState"))$("#batteryState").textContent="--";});
+}else if($("#batteryState"))$("#batteryState").textContent="N/D";
+$("#statusBell")?.addEventListener("click",()=>$("#notificationPopover")?.classList.toggle("hidden"));
+document.addEventListener("click",event=>{
+ if(!event.target.closest("#statusBell")&&!event.target.closest("#notificationPopover"))$("#notificationPopover")?.classList.add("hidden");
+});
+function orbitCompareVersion(a,b){
+ const x=String(a).split(".").map(v=>parseInt(v,10)||0),y=String(b).split(".").map(v=>parseInt(v,10)||0);
+ for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d;}return 0;
+}
+function orbitHideUpdate(){ $("#updateBanner")?.classList.add("hidden");}
+async function orbitClearWebCaches(){
+ try{if("caches"in window){const keys=await caches.keys();await Promise.all(keys.map(key=>caches.delete(key)));}}catch{}
+ try{if("serviceWorker"in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(reg=>reg.unregister()));}}catch{}
+}
+async function orbitCheckUpdate(){
+ try{
+  const response=await fetch(ORBIT_VERSION_URL+"?t="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache"}});
+  if(!response.ok)return;
+  const remote=await response.json(),version=String(remote.version||"");
+  if(!/^\d+\.\d+\.\d+$/.test(version)||orbitCompareVersion(version,APP_VERSION)<=0){localStorage.removeItem("orbit_update_retry");localStorage.removeItem("orbit_update_applied");orbitHideUpdate();return;}
+  const snooze=Number(localStorage.getItem("orbit_update_snooze_until")||0);
+  if(!remote.force&&Date.now()<snooze)return;
+  const applied=localStorage.getItem("orbit_update_applied");
+  if(applied===version){
+   const retries=Number(localStorage.getItem("orbit_update_retry")||0);
+   if(retries>=2)return;
+   localStorage.setItem("orbit_update_retry",String(retries+1));
+   await orbitClearWebCaches();
+   setTimeout(()=>location.reload(),250);
+   return;
+  }
+  $("#updateTitle").textContent="Nueva versión disponible · "+version;
+  $("#updateNotes").textContent=(Array.isArray(remote.notes)?remote.notes:[]).join(" · ");
+  $("#updateBanner")?.classList.remove("hidden");
+  $("#updateLater").onclick=()=>{if(!remote.force)localStorage.setItem("orbit_update_snooze_until",String(Date.now()+86400000));orbitHideUpdate();};
+  $("#updateNow").onclick=async()=>{
+   if(orbitIsAndroid){window.OrbitEngine.openWebsite(ORBIT_RELEASE_URL);return;}
+   localStorage.setItem("orbit_update_applied",version);
+   localStorage.setItem("orbit_update_retry","0");
+   await orbitClearWebCaches();
+   location.reload();
+  };
+ }catch{/* Sin conexión o fallo remoto: no interrumpir al usuario. */}
+}
+orbitCheckUpdate();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)orbitCheckUpdate();});
+window.addEventListener("online",orbitCheckUpdate);
+setInterval(orbitCheckUpdate,30*60*1000);
+orbitUpdateSendState();
