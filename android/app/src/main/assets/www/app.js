@@ -144,6 +144,7 @@ send=function(){
 };
 \n
 /* Orbit AI 1.1.0 — barra de estado, acciones de respuesta y actualizador */
+function orbitReadText(text){if(window.OrbitEngine?.speak){window.OrbitEngine.speak(text);return;}if("speechSynthesis"in window){speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang="es";speechSynthesis.speak(utterance);}else toast("La lectura en voz alta no está disponible.");}
 const APP_VERSION="1.1.0";
 const ORBIT_VERSION_URL="https://raw.githubusercontent.com/Reiner955dev/NOVA-AI/release/v1.0.0/public/version.json";
 const ORBIT_RELEASE_URL="https://github.com/Reiner955dev/NOVA-AI/releases/download/v1.1.0/Orbit-AI-v1.1.0.apk";
@@ -174,9 +175,11 @@ send=function(){
  if($("#thinking"))orbitSetBusy(true);
 };
 $("#sendBtn")?.addEventListener("click",()=>{if(window.orbitBusy)send();});
+$("#sendBtn")?.addEventListener("click",event=>{if(window.orbitBusy){event.stopImmediatePropagation();send();}},true);
 if($("#messages")){
  new MutationObserver(()=>{
-  if(window.orbitBusy&&!$("#thinking"))orbitSetBusy(false);
+  if($("#thinking")&&!window.orbitBusy)orbitSetBusy(true);
+  else if(window.orbitBusy&&!$("#thinking"))orbitSetBusy(false);
  }).observe($("#messages"),{childList:true});
 }
 const orbitBaseAddMessage=addMessage;
@@ -220,7 +223,7 @@ function orbitStatusRefresh(){
  const time=$("#statusTime"),country=$("#statusCountry");
  if(time)time.textContent=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit"}).format(now);
  if(country){
-  const locale=new Intl.Locale(navigator.language||"es").region;
+  const locale=(navigator.language||"es").split("-")[1]||"";
   const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
   country.textContent=locale||zone.split("/").pop()?.replace(/_/g," ")||"Local";
  }
