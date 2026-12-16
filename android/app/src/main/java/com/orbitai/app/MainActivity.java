@@ -19,6 +19,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import android.view.WindowManager;
 import androidx.webkit.WebViewClientCompat;
 import java.util.ArrayList;
@@ -56,7 +58,15 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setDatabaseEnabled(true);s.setLoadsImagesAutomatically(true);
   s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   webView.addJavascriptInterface(new OrbitBridge(),"OrbitEngine");webView.setWebViewClient(new LocalContentClient());webView.setWebChromeClient(new WebChromeClient());
-  setContentView(webView);tts=new TextToSpeech(this,this);webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
+  setContentView(webView);
+  // Android 15 / targetSdk 35: reserve system-bar insets so the WebView never draws beneath status or navigation bars.
+  ViewCompat.setOnApplyWindowInsetsListener(webView,(view,insets)->{
+   androidx.core.graphics.Insets bars=insets.getInsets(WindowInsetsCompat.Type.systemBars());
+   view.setPadding(0,bars.top,0,bars.bottom);
+   return insets;
+  });
+  ViewCompat.requestApplyInsets(webView);
+  tts=new TextToSpeech(this,this);webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
   checkForUpdates();
  }
 
