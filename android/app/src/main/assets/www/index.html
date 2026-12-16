@@ -10,7 +10,33 @@
 </head>
 <body>
   <div id="splash" class="splash"><img src="./logo.svg" alt="" class="splash-logo"><div class="splash-name">orbit<span>ai</span></div><div class="loader"><i></i></div><p>Preparando tu espacio...</p></div>
-  <div class="app-shell" id="app">
+  <section class="auth-gate" id="authGate" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <div class="auth-heading"><div class="auth-wordmark">Orbit AI</div><h1 id="authTitle">Bienvenido</h1><p>Inicia sesión o crea una cuenta para comenzar a usar Orbit AI.</p></div>
+      <button class="auth-google" id="googleAuth" type="button"><span class="google-mark">G</span> Continuar con Google</button>
+      <div class="auth-divider"><span>o continúa con</span></div>
+      <div class="auth-tabs"><button class="auth-tab active" id="emailTab" data-panel="emailPanel" type="button">Correo electrónico</button><button class="auth-tab" id="phoneTab" data-panel="phonePanel" type="button">Teléfono</button></div>
+      <section id="emailPanel" class="auth-panel">
+        <form id="emailForm" class="auth-form">
+          <label id="displayNameField" class="hidden" for="displayName">Nombre</label><input id="displayName" class="auth-input hidden" type="text" maxlength="60" placeholder="Tu nombre" autocomplete="name">
+          <label for="emailAddress">Correo electrónico</label><input id="emailAddress" class="auth-input" type="email" placeholder="tu@correo.com" autocomplete="email" required>
+          <label for="emailPassword">Contraseña</label><input id="emailPassword" class="auth-input" type="password" minlength="6" placeholder="Mínimo 6 caracteres" autocomplete="current-password" required>
+          <button class="auth-primary" id="emailSubmit" type="submit">Iniciar sesión</button>
+        </form>
+        <button class="auth-link" id="emailModeToggle" type="button">Crear una cuenta nueva</button>
+      </section>
+      <section id="phonePanel" class="auth-panel hidden">
+        <label for="phoneNumber">Número de teléfono</label><input id="phoneNumber" class="auth-input" type="tel" inputmode="tel" placeholder="+50588888888" autocomplete="tel">
+        <p class="auth-help">Escribe el número completo con prefijo internacional, por ejemplo +505 para Nicaragua.</p>
+        <div id="recaptcha-container"></div>
+        <button class="auth-primary" id="sendOtp" type="button">Enviar código SMS</button>
+        <div id="otpArea" class="hidden"><label for="otpCode">Código de 6 dígitos</label><input id="otpCode" class="auth-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code"><button class="auth-primary" id="verifyOtp" type="button">Verificar y entrar</button></div>
+      </section>
+      <p id="authStatus" class="auth-status" role="status" aria-live="polite">Comprobando configuración de acceso…</p>
+      <p class="auth-legal">Al continuar, aceptas las condiciones y el tratamiento de datos de Orbit AI.</p>
+    </div>
+  </section>
+  <div class="app-shell auth-locked" id="app">
     <aside class="sidebar" id="sidebar">
       <div class="brand"><span>Orbit AI</span><button class="icon-btn mobile-close" id="closeSidebar" aria-label="Cerrar menú">×</button></div>
       <button class="new-chat" id="newChat"><span aria-hidden="true">＋</span> Nuevo chat</button>
@@ -33,5 +59,5 @@
       <section class="view page-view" id="systemView"><div class="page-heading"><div class="eyebrow">RENDIMIENTO</div><h1>Sistema y <span>memoria</span></h1><p>Indicadores disponibles para esta versión web.</p></div><div class="stats-grid"><div class="stat-card"><span>ESTADO DE LA APP</span><strong><i class="status-dot"></i> En ejecución</strong><small>Conexión local activa</small></div><div class="stat-card"><span>ALMACENAMIENTO</span><strong id="storageValue">Calculando…</strong><small>Uso aproximado del almacenamiento web</small></div><div class="stat-card"><span>MEMORIA JS</span><strong id="heapValue">No disponible</strong><small>Heap reportado por el navegador</small></div></div><div class="panel"><div class="panel-head"><div><h3>Monitor de recursos</h3><p>La RAM total del dispositivo no está expuesta a una página web normal.</p></div><span class="live-tag">● EN VIVO</span></div><div class="resource-row"><div><b>Heap JavaScript</b><span id="heapDetail">Esperando datos del navegador</span></div><div class="meter"><i id="heapBar"></i></div></div><div class="resource-row"><div><b>Memoria persistente</b><span id="storageDetail">Calculando datos guardados</span></div><div class="meter"><i id="storageBar"></i></div></div></div><div class="notice">La medición de heap depende del navegador y no equivale a toda la RAM del teléfono o computadora. En hosting gratuito, la RAM del servidor se consulta desde el panel del proveedor.</div></section>
     </main>
   </div>
-  <div class="toast" id="toast"></div><div class="modal-backdrop hidden" id="accountModal"><section class="account-modal"><button class="modal-close" id="closeAccount">×</button><div class="modal-logo"><img src="./logo.svg" alt="Orbit AI"></div><h2>Tu espacio Orbit</h2><p>Personaliza tu perfil. Puedes usar Orbit sin crear una cuenta.</p><label for="displayName">Nombre visible</label><input id="displayName" maxlength="28" placeholder="¿Cómo te llamamos?"><div class="avatar-picker"><button data-avatar="O">O</button><button data-avatar="✦">✦</button><button data-avatar="🚀">🚀</button><button data-avatar="🌙">🌙</button><button data-avatar="🪐">🪐</button></div><button class="primary-wide" id="saveProfile">Guardar perfil</button><button class="google-signin" id="googleSignIn"><span class="google-g">G</span> Continuar con Google</button><small class="auth-note">Google Sign-In necesita configurar el cliente OAuth de Android antes de iniciar sesión.</small></section></div><script src="./app.js"></script>
+  <div class="toast" id="toast"></div><div class="modal-backdrop hidden" id="accountModal"><section class="account-modal"><button class="modal-close" id="closeAccount">×</button><div class="modal-logo"><img src="./logo.svg" alt="Orbit AI"></div><h2>Tu espacio Orbit</h2><p>Personaliza tu perfil. Puedes usar Orbit sin crear una cuenta.</p><label for="displayName">Nombre visible</label><input id="displayName" maxlength="28" placeholder="¿Cómo te llamamos?"><div class="avatar-picker"><button data-avatar="O">O</button><button data-avatar="✦">✦</button><button data-avatar="🚀">🚀</button><button data-avatar="🌙">🌙</button><button data-avatar="🪐">🪐</button></div><button class="primary-wide" id="saveProfile">Guardar perfil</button><button class="google-signin" id="googleSignIn"><span class="google-g">G</span> Continuar con Google</button><small class="auth-note">Google Sign-In necesita configurar el cliente OAuth de Android antes de iniciar sesión.</small></section></div><script src="./app.js"></script><script type="module" src="./auth.js"></script>
 </body></html>
