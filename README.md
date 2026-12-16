@@ -31,3 +31,22 @@ The native Java engine is in `android/app/src/main/java/com/orbitai/app/OrbitEng
 ### APK builds and Releases
 
 GitHub Actions builds the Android APK. A push to `main` that changes `android/**` runs a build and uploads an Actions artifact. Pushing a version tag such as `v1.0.0` builds the APK and publishes it as an asset in GitHub Releases.
+
+
+## Inicio de sesión de Orbit AI
+
+La interfaz ahora exige autenticación antes de mostrar el chat. El módulo `android/app/src/main/assets/www/auth.js` integra Firebase Authentication:
+- Google mediante proveedor OAuth.
+- Teléfono mediante SMS y código OTP de seis dígitos con reCAPTCHA.
+- Correo electrónico y contraseña, con creación de cuenta e inicio de sesión.
+
+### Activación necesaria (una sola vez por proyecto)
+
+1. Crea un proyecto en Firebase Console.
+2. En Authentication → Sign-in method, habilita Google, Phone y Email/Password.
+3. En Authentication → Settings → Authorized domains, añade el dominio web donde publiques Orbit. Para la aplicación Android WebView que usa WebViewAssetLoader, autoriza también `appassets.androidplatform.net` si Firebase lo solicita.
+4. Copia la configuración web pública del proyecto en `android/app/src/main/assets/www/auth-config.js`. Sustituye los valores `REEMPLAZAR_...`; no pongas claves privadas de servidor en este archivo.
+5. En Authentication → Phone, revisa las regiones SMS permitidas y configura números de prueba para desarrollo.
+6. Publica por HTTPS y prueba cada proveedor. Google OAuth en Android WebView puede requerir integración nativa de Google Sign-In; el flujo web con ventana emergente no está garantizado dentro de todos los WebView.
+
+**Estado importante:** hasta configurar Firebase y autorizar los dominios, la app muestra la pantalla de acceso y bloquea el chat. No se acepta una sesión falsa ni se simula el envío de SMS. El correo usa contraseña; la recuperación de contraseña y el selector visual de todos los prefijos telefónicos aún requieren una siguiente iteración. Las credenciales de Firebase del cliente identifican el proyecto, pero las reglas de seguridad y las restricciones del proyecto deben configurarse en Firebase Console.
