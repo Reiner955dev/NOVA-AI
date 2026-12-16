@@ -69,7 +69,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     StringBuilder body=new StringBuilder();String line;while((line=reader.readLine())!=null)body.append(line);reader.close();
     JSONObject release=new JSONObject(body.toString());
     String latest=release.optString("tag_name","").replaceFirst("^[vV]","");
-    String current=BuildConfig.VERSION_NAME;
+    String current=getPackageVersion();
     JSONArray assets=release.optJSONArray("assets");String apkUrl=null;
     if(assets!=null)for(int i=0;i<assets.length();i++){
      JSONObject asset=assets.getJSONObject(i);String name=asset.optString("name","");
@@ -89,6 +89,9 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     // El chequeo es opcional: si no hay conexión, Orbit sigue funcionando localmente.
    }finally{if(connection!=null)connection.disconnect();}
   }).start();
+ }
+ private String getPackageVersion(){
+  try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception e){return "1.0.0";}
  }
  private int compareVersions(String a,String b){
   String[] left=a.split("\\."),right=b.split("\\.");
