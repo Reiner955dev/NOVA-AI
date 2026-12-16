@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 android { namespace 'com.orbitai.app'; compileSdk 35
  buildFeatures { buildConfig true }
- defaultConfig { applicationId 'com.orbitai.app'; minSdk 23; targetSdk 35; versionCode 9; versionName '1.0.8'
+ defaultConfig { applicationId 'com.orbitai.app'; minSdk 23; targetSdk 35; versionCode 10; versionName '1.1.0'
  buildConfigField 'long', 'BUILD_TIME', System.currentTimeMillis() + 'L' }
 }
 dependencies { implementation 'androidx.webkit:webkit:1.12.1'; implementation 'androidx.core:core:1.15.0' }
