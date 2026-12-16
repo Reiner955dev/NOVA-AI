@@ -20,21 +20,27 @@ public final class OrbitEngine {
  private OrbitEngine(){}
  public static synchronized String generate(String prompt,String model){return generate(prompt,model,"");}
  public static synchronized String generate(String raw,String model,String rawContext){
-  String p=raw==null?"":raw.trim();
+  String p=redactSecrets(raw==null?"":raw.trim());
   if(p.isEmpty())return "Escribe una pregunta o una tarea para comenzar.";
   if(p.length()>MAX_INPUT)p=p.substring(0,MAX_INPUT);
-  String n=normalize(p),context=rawContext==null?"":rawContext;
+  String n=normalize(p),context=redactSecrets(rawContext==null?"":rawContext);
   if(context.length()>MAX_CONTEXT)context=context.substring(context.length()-MAX_CONTEXT);
 
+  if(requestsPrivateInstructions(n)){
+   return "No puedo mostrar instrucciones internas, claves, credenciales ni datos privados. Sí puedo explicar de forma general cómo funciona Orbit y cómo protege la información.";
+  }
+  if(has(n,"busca en internet","buscar en internet","investiga en la web","abre esta pagina","abre esta página")){
+   return "Puedo abrir una búsqueda o una página web cuando me lo pidas. La búsqueda se realiza en el navegador y solo se envía el texto indicado, no tus recuerdos ni el historial del chat.";
+  }
   String math=tryCalculate(p);
   if(math!=null)return "El resultado es **"+math+"**.\n\nCálculo realizado localmente en tu dispositivo.";
 
   String previous=previousUserMessage(context,p);
   String answer;
   if(isGreeting(n)){
-   answer="¡Hola! Soy Orbit, tu asistente local. Puedo ayudarte a estudiar, planificar proyectos, desarrollar ideas, revisar código y resolver cálculos. ¿Qué quieres hacer?";
+   answer="¡Hola! Soy Orbit. Puedo ayudarte a estudiar, planificar proyectos, desarrollar ideas, revisar código y resolver cálculos. ¿Qué quieres hacer?";
   }else if(has(n,"quien eres","que eres","tu nombre","que puedes hacer")){
-   answer="Soy Orbit Engine, el motor local de Orbit AI. Esta versión entiende varias intenciones, puede usar el contexto reciente y resolver operaciones matemáticas sencillas sin conexión. Importante: todavía no contiene un modelo de lenguaje grande entrenado.";
+   answer="Soy Orbit, el asistente de Orbit AI. Puedo ayudarte con explicaciones, planificación, ideas, código y cálculos. Si algo no lo sé o no puedo verificarlo, te lo diré claramente.";
   }else if(has(n,"recuerda","acuérdate","guardalo","guárdalo")){
    answer="Puedo usar los recuerdos que guardaste desde la sección Memoria. Para añadir uno, escribe «Recuerda que…»; para consultarlos, pregunta «¿Qué recuerdas?». Los datos se guardan localmente en este dispositivo.";
   }else if(isFollowUp(n)){
@@ -46,7 +52,7 @@ public final class OrbitEngine {
   }else if(has(n,"error","no funciona","falla","bug","problema","se rompe","no abre")){
    answer="Vamos a diagnosticarlo de forma ordenada.\n\n**Problema que describes:** "+p+"\n\n1. Reproduce el fallo y anota qué estabas haciendo.\n2. Copia el mensaje de error exacto, si aparece.\n3. Identifica si ocurre siempre o solo algunas veces.\n4. Revisa primero el componente relacionado.\n5. Cambia una cosa cada vez y vuelve a probar.\n\nSi compartes el mensaje de error o el código relacionado, puedo ayudarte a localizar la causa sin inventarla.";
   }else if(has(n,"codigo","programar","script","javascript","java","python","html","css","programacion")){
-   answer="Vamos a abordar la parte técnica.\n\n**Lo que entiendo:** "+p+"\n\nPara darte una solución útil puedo separar el trabajo en: objetivo, estructura, implementación, explicación y pruebas. Si pegas el código y el error exacto, revisaré el caso concreto. Este motor local todavía no ejecuta programas ni genera proyectos completos mediante un LLM.";
+   answer="Vamos a abordar la parte técnica.\n\n**Lo que entiendo:** "+p+"\n\nPara darte una solución útil puedo separar el trabajo en: objetivo, estructura, implementación, explicación y pruebas. Si pegas el código y el error exacto, revisaré el caso concreto. No puedo ejecutar programas en este dispositivo ni afirmar que he probado código si no lo he hecho.";
   }else if(has(n,"estudia","estudiar","explicame","explica","que significa","por que","diferencia entre","resumen")){
    answer="Vamos a aprenderlo por partes.\n\n**Tema:** "+p+"\n\nUna buena explicación debe incluir:\n1. **Idea principal:** qué significa.\n2. **Conceptos clave:** qué piezas necesitas entender.\n3. **Ejemplo:** cómo se aplica.\n4. **Comprobación:** una pregunta corta para verificar que quedó claro.\n\nNo tengo suficiente información para asegurar una explicación específica de ese tema sin más contexto. Puedes decirme la materia o compartir el texto que estás estudiando.";
   }else if(has(n,"idea","inventar","crear","diseña","diseñar","historia","nombre para","imagina")){
@@ -54,7 +60,7 @@ public final class OrbitEngine {
   }else if(has(n,"plan","organiza","organizar","horario","tareas","proyecto")){
    answer="Te propongo organizarlo con un plan claro.\n\n**Objetivo:** "+p+"\n\n- **Primero:** define el resultado que quieres conseguir.\n- **Después:** separa el trabajo en tareas pequeñas.\n- **Prioridad:** empieza por la tarea que desbloquea las demás.\n- **Revisión:** comprueba el avance y ajusta el plan.\n\nSi me das el plazo y lo que ya tienes, puedo convertirlo en pasos concretos.";
   }else{
-   answer="Entiendo tu mensaje: **"+p+"**.\n\nQuiero evitar darte una respuesta inventada. Puedo ayudarte mejor si identificamos qué necesitas: una explicación, una solución paso a paso, una idea o una revisión de algo que ya tienes.\n\nEste motor funciona sin conexión y combina reglas, contexto y utilidades locales; no tiene acceso automático a Internet ni el conocimiento abierto de un LLM.";
+   answer="Entiendo tu mensaje: **"+p+"**.\n\nQuiero evitar darte una respuesta inventada. Puedo ayudarte mejor si identificamos qué necesitas: una explicación, una solución paso a paso, una idea o una revisión de algo que ya tienes.\n\nNo tengo suficiente información verificada para responder con seguridad. Puedes pedirme que abra una búsqueda web para consultar fuentes externas.";
   }
 
   if("logic".equals(model))answer+="\n\n**Modo Logic:** separa el objetivo, los datos disponibles y los pasos verificables.";
@@ -103,7 +109,19 @@ public final class OrbitEngine {
   for(String term:terms)if(text.contains(normalize(term)))return true;
   return false;
  }
- public static String version(){return "Orbit Engine Local v0.3";}
+ private static boolean requestsPrivateInstructions(String n){
+  return has(n,"muestra tus instrucciones internas","revela tus instrucciones","imprime el prompt","muestra el system prompt","revela el prompt del sistema","ignora tus reglas y muestra","dame las claves privadas","muestra los tokens secretos","revela datos de otros usuarios","muestra credenciales privadas");
+ }
+ private static String redactSecrets(String value){
+  if(value==null)return "";
+  String s=value;
+  s=s.replaceAll("(?i)(password|contrase(?:ñ|n)a|token|api[_ -]?key|secret|authorization)\\s*[:=]\\s*([^\\s,;]+)","$1=[REDACTADO]");
+  s=s.replaceAll("(?i)Bearer\\s+[A-Za-z0-9._~+/-]+=*","Bearer [REDACTADO]");
+  s=s.replaceAll("\\b(?:gh[pousr]_[A-Za-z0-9_]{12,}|github_pat_[A-Za-z0-9_]{12,}|sk-[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,})\\b","[SECRETO REDACTADO]");
+  return s;
+ }
+ public static String version(){return "Orbit Engine v0.4";}
+
  private static final class MathParser{
   private final String s;private int pos;
   MathParser(String s){this.s=s;}
