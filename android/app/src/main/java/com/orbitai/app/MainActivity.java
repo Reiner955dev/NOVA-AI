@@ -54,7 +54,11 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     openExternalUrl(uri.toString());
    }catch(Exception e){showWebError();}
   }
-  @JavascriptInterface public void speak(String text){runOnUiThread(()->{if(ttsReady)tts.speak(text==null?"":text,TextToSpeech.QUEUE_FLUSH,null,"orbit-tts");else voiceEvent("onError","La voz todavía se prepara.");});}
+  @JavascriptInterface public String getVoices(){try{org.json.JSONArray out=new org.json.JSONArray();if(tts!=null&&tts.getVoices()!=null)for(android.speech.tts.Voice v:tts.getVoices()){org.json.JSONObject item=new org.json.JSONObject();item.put("name",v.getName());item.put("lang",v.getLocale().toLanguageTag());item.put("network",v.isNetworkConnectionRequired());item.put("quality",v.getQuality());out.put(item);}return out.toString();}catch(Exception e){return "[]";}}
+  @JavascriptInterface public void setVoice(String name){runOnUiThread(()->{if(tts!=null&&name!=null&&tts.getVoices()!=null)for(android.speech.tts.Voice v:tts.getVoices())if(name.equals(v.getName())){tts.setVoice(v);break;}});}
+  @JavascriptInterface public void setSpeechRate(float rate){runOnUiThread(()->{if(tts!=null)tts.setSpeechRate(Math.max(0.75f,Math.min(1.35f,rate)));});}
+  @JavascriptInterface public void setSpeechPitch(float pitch){runOnUiThread(()->{if(tts!=null)tts.setPitch(Math.max(0.8f,Math.min(1.2f,pitch)));});}
+  @JavascriptInterface public void speak(String text){runOnUiThread(()->{if(ttsReady){String clean=text==null?"":text.replaceAll("(?m)^\\s*[-+*]\\s+","").replaceAll("[*_~#]","").replaceAll("[•▪●◦]"," ").replaceAll("\\s+([,.;:!?])","$1").replaceAll("\\s+"," ").trim();if(!clean.isEmpty())tts.speak(clean,TextToSpeech.QUEUE_FLUSH,null,"orbit-tts");}else voiceEvent("onError","La voz todavía se prepara.");});}
   @JavascriptInterface public void stopSpeaking(){runOnUiThread(()->{if(tts!=null)tts.stop();});}
   @JavascriptInterface public void startListening(){runOnUiThread(()->beginListening());}
   @JavascriptInterface public void stopListening(){runOnUiThread(()->{if(recognizer!=null)recognizer.stopListening();});}
@@ -157,7 +161,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   try{return digits.isEmpty()?0:Integer.parseInt(digits);}catch(Exception e){return 0;}
  }
 
- @Override public void onInit(int status){if(status==TextToSpeech.SUCCESS){ttsReady=true;tts.setLanguage(new Locale("es","ES"));}}
+ @Override public void onInit(int status){if(status==TextToSpeech.SUCCESS){ttsReady=true;tts.setLanguage(new Locale("es","ES"));tts.setSpeechRate(1.0f);tts.setPitch(1.0f);}}
  private void beginListening(){
   if(!SpeechRecognizer.isRecognitionAvailable(this)){voiceEvent("onError","El reconocimiento de voz no está disponible.");return;}
   if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},AUDIO_PERMISSION);return;}
