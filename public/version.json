@@ -1,0 +1,10 @@
+{
+  "version": "1.1.0",
+  "notes": [
+    "Corrección de áreas seguras y cabecera en móviles",
+    "Composer visible sobre la navegación de Android",
+    "Iconos SVG y acciones de respuesta",
+    "Barra de estado propia y actualización inteligente"
+  ],
+  "force": false
+}
