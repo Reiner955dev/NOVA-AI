@@ -136,7 +136,7 @@ send=function(){
  const model=currentModel(),wait=document.createElement("div");
  wait.className="message";wait.id="thinking";wait.innerHTML='<div class="msg-avatar">✧</div><div class="bubble">Orbit está pensando…</div>';
  $("#messages").append(wait);
- setTimeout(()=>{
+ window.orbitReplyTimer=setTimeout(()=>{
   wait.remove();
   const reply=window.OrbitEngine?window.OrbitEngine.generate(text,model.id,context):"No se pudo iniciar el asistente. Cierra y vuelve a abrir la aplicación.";
   addMessage(reply,"assistant");
@@ -270,7 +270,7 @@ async function orbitCheckUpdate(){
   $("#updateBanner")?.classList.remove("hidden");
   $("#updateLater").onclick=()=>{if(!remote.force)localStorage.setItem("orbit_update_snooze_until",String(Date.now()+86400000));orbitHideUpdate();};
   $("#updateNow").onclick=async()=>{
-   if(orbitIsAndroid){window.OrbitEngine.openWebsite(ORBIT_RELEASE_URL);return;}
+   if(orbitIsAndroid){window.OrbitEngine.openWebsite("https://github.com/Reiner955dev/NOVA-AI/releases/download/v"+version+"/Orbit-AI-v"+version+".apk");return;}
    localStorage.setItem("orbit_update_applied",version);
    localStorage.setItem("orbit_update_retry","0");
    await orbitClearWebCaches();
