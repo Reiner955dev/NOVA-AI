@@ -142,7 +142,8 @@ send=function(){
   addMessage(reply,"assistant");
  },120);
 };
-\n
+
+
 /* Orbit AI 1.1.0 — barra de estado, acciones de respuesta y actualizador */
 function orbitReadText(text){if(window.OrbitEngine?.speak){window.OrbitEngine.speak(text);return;}if("speechSynthesis"in window){speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang="es";speechSynthesis.speak(utterance);}else toast("La lectura en voz alta no está disponible.");}
 const APP_VERSION="1.1.0";
