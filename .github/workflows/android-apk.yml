@@ -43,15 +43,15 @@ jobs:
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           mkdir -p release
-          cp "$APK" release/Orbit-AI-v1.0.8.apk
-          sha256sum release/Orbit-AI-v1.0.8.apk | tee release/SHA256SUMS.txt
+          cp "$APK" release/Orbit-AI-v1.1.0.apk
+          sha256sum release/Orbit-AI-v1.1.0.apk | tee release/SHA256SUMS.txt
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Orbit-AI-${{ github.run_number }}
           path: |
-            release/Orbit-AI-v1.0.8.apk
+            release/Orbit-AI-v1.1.0.apk
             release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
@@ -59,15 +59,15 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.8
-          name: Orbit AI v1.0.8
+          tag_name: v1.1.0
+          name: Orbit AI v1.1.0
           target_commitish: ${{ github.sha }}
           body: |
-            ## Orbit AI 1.0.8 — privacidad, veracidad y navegación web
+            ## Orbit AI 1.1.0 — diseño móvil y actualización inteligente
             
-            Esta actualización de Orbit AI 1.0.8 refuerza el tratamiento privado de datos, añade protecciones para credenciales, mejora las respuestas prudentes y permite abrir búsquedas y páginas web en el navegador del usuario.
+            Esta versión corrige la interfaz móvil y las áreas seguras, incorpora una barra de estado propia, botones SVG y acciones de respuesta, y añade un comprobador inteligente de versiones para web y Android.
             
-            ### ✨ Novedades y mejoras
+            ### ✨ Novedades y mejoras\n            - Se corrige el solapamiento de la cabecera con las barras del sistema Android.\n            - Se mantiene visible el compositor y el aviso inferior sobre los botones de navegación.\n            - Se sustituyen el micrófono y el botón de envío por iconos SVG accesibles.\n            - Se añaden acciones de copiar, leer, regenerar y valorar respuestas.\n            - Se añade barra propia con hora, región, conexión y batería.\n            - Se incorpora version.json y comprobación de actualización periódica.
             - Se actualiza Orbit Engine a v0.4 con respuestas más prudentes y reglas explícitas de protección de información.
             - Se bloquean solicitudes comunes para revelar instrucciones internas, credenciales o datos privados.
             - Se redactan patrones habituales de contraseñas, tokens y claves antes de procesar mensajes y recuerdos.
@@ -100,7 +100,7 @@ jobs:
             - Se genera un archivo SHA-256 para comprobar la integridad del APK descargado.
             
             ### 📲 Instalación
-            1. Descarga `Orbit-AI-v1.0.8.apk` desde los archivos de esta publicación.
+            1. Descarga `Orbit-AI-v1.1.0.apk` desde los archivos de esta publicación.
             2. Abre el archivo en tu dispositivo Android.
             3. Sigue la confirmación de instalación de Android.
             4. Si Android indica que la firma no coincide con una versión instalada, no desinstales todavía si necesitas conservar los datos; esa limitación debe resolverse con una firma de publicación estable.
@@ -113,7 +113,7 @@ jobs:
             - El inicio de sesión real con Google no está habilitado todavía: requiere configurar credenciales OAuth de Android.
             
             ### 📦 Archivos
-            - `Orbit-AI-v1.0.8.apk`: aplicación Android.
+            - `Orbit-AI-v1.1.0.apk`: aplicación Android.
             - `SHA256SUMS.txt`: suma SHA-256 del APK.
             
             Si encuentras un problema, indica el modelo de teléfono, versión de Android y el paso donde ocurre. No compartas contraseñas, tokens ni datos privados.
@@ -121,5 +121,5 @@ jobs:
           overwrite_files: true
           fail_on_unmatched_files: true
           files: |
-            release/Orbit-AI-v1.0.8.apk
+            release/Orbit-AI-v1.1.0.apk
             release/SHA256SUMS.txt
