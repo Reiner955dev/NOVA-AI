@@ -124,7 +124,8 @@ function orbitStatusRefresh(){
  if(country){
   const locale=(navigator.language||"es").split("-")[1]||"";
   const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
-  country.textContent=locale||zone.split("/").pop()?.replace(/_/g," ")||"Local";
+  const zones={"America/Managua":"Nicaragua","America/Costa_Rica":"Costa Rica","America/Mexico_City":"México","America/Guatemala":"Guatemala","America/Tegucigalpa":"Honduras","America/El_Salvador":"El Salvador"};
+  country.textContent=zones[zone]||locale||zone.split("/").pop()?.replace(/_/g," ")||"Local";
  }
  const network=$("#networkState");
  if(network)network.textContent=navigator.onLine?(navigator.connection?.effectiveType||"Conectado"):"Sin red";
@@ -164,7 +165,7 @@ async function orbitCheckUpdate(){
    if(retries>=2)return;
    localStorage.setItem("orbit_update_retry",String(retries+1));
    await orbitClearWebCaches();
-   setTimeout(()=>location.reload(),250);
+   setTimeout(()=>location.replace(location.pathname+"?orbit_refresh="+Date.now()+location.hash),250);
    return;
   }
   $("#updateTitle").textContent="Nueva versión disponible · "+version;
@@ -176,7 +177,7 @@ async function orbitCheckUpdate(){
    localStorage.setItem("orbit_update_applied",version);
    localStorage.setItem("orbit_update_retry","0");
    await orbitClearWebCaches();
-   location.reload();
+   location.replace(location.pathname+"?orbit_refresh="+Date.now()+location.hash);
   };
  }catch{/* Sin conexión o fallo remoto: no interrumpir al usuario. */}
 }
