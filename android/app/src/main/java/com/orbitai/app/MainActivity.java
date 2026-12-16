@@ -110,16 +110,26 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     JSONObject release=new JSONObject(body.toString());
     String latest=release.optString("tag_name","").replaceFirst("^[vV]","");
     String current=getPackageVersion();
-    JSONArray assets=release.optJSONArray("assets");String apkUrl=null;
+    JSONArray assets=release.optJSONArray("assets");String apkUrl=null;long assetUpdated=0;
     if(assets!=null)for(int i=0;i<assets.length();i++){
      JSONObject asset=assets.getJSONObject(i);String name=asset.optString("name","");
-     if(name.toLowerCase(Locale.ROOT).endsWith(".apk")){apkUrl=asset.optString("browser_download_url",null);break;}
+     if(name.equalsIgnoreCase("Orbit-AI-v1.0.8.apk")||name.toLowerCase(Locale.ROOT).endsWith(".apk")){
+      apkUrl=asset.optString("browser_download_url",null);
+      try{assetUpdated=java.time.Instant.parse(asset.optString("updated_at","")).toEpochMilli();}catch(Exception ignored){}
+      if(name.equalsIgnoreCase("Orbit-AI-v1.0.8.apk"))break;
+     }
     }
-    if(apkUrl==null||latest.isEmpty()||compareVersions(latest,current)<=0)return;
+    if(apkUrl==null||latest.isEmpty())return;
+    boolean newerVersion=compareVersions(latest,current)>0;
+    boolean replacedSameVersion=compareVersions(latest,current)==0 && assetUpdated>BuildConfig.BUILD_TIME;
+    if(!newerVersion&&!replacedSameVersion)return;
     final String releaseVersion=latest,downloadUrl=apkUrl;
+    final String message=newerVersion
+      ?"Hay una nueva versión disponible ("+releaseVersion+"). Tu versión actual es "+current+". ¿Quieres descargarla ahora?"
+      :"Se publicó una actualización de Orbit AI "+releaseVersion+" que reemplaza los archivos anteriores. ¿Quieres descargar la versión corregida?";
     runOnUiThread(()->new AlertDialog.Builder(MainActivity.this)
       .setTitle("Actualización de Orbit AI")
-      .setMessage("Hay una nueva versión disponible ("+releaseVersion+"). Tu versión actual es "+current+". ¿Quieres descargarla ahora?")
+      .setMessage(message)
       .setNegativeButton("Más tarde",(dialog,which)->dialog.dismiss())
       .setPositiveButton("Actualizar",(dialog,which)->{
        try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(downloadUrl)));}
