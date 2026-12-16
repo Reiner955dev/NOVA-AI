@@ -4,14 +4,15 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0d12">
   <meta name="description" content="Orbit AI — tu espacio inteligente.">
-  <title>Orbit AI</title><link rel="icon" href="/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
+  <meta name="color-scheme" content="dark">
+  <title>Orbit AI</title><link rel="icon" href="./logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div id="splash" class="splash"><img src="/logo.svg" alt="" class="splash-logo"><div class="splash-name">orbit<span>ai</span></div><div class="loader"><i></i></div><p>Preparando tu espacio...</p></div>
+  <div id="splash" class="splash"><img src="./logo.svg" alt="" class="splash-logo"><div class="splash-name">orbit<span>ai</span></div><div class="loader"><i></i></div><p>Preparando tu espacio...</p></div>
   <div class="app-shell" id="app">
     <aside class="sidebar" id="sidebar">
-      <div class="brand"><img src="/logo.svg" alt="Orbit AI"><span>orbit<span class="brand-ai">ai</span></span><button class="icon-btn mobile-close" id="closeSidebar" aria-label="Cerrar menú">×</button></div>
+      <div class="brand"><img src="./logo.svg" alt="Orbit AI"><span>orbit<span class="brand-ai">ai</span></span><button class="icon-btn mobile-close" id="closeSidebar" aria-label="Cerrar menú">×</button></div>
       <button class="new-chat" id="newChat"><span>＋</span> Nuevo chat</button>
       <div class="side-label">ESPACIO</div>
       <button class="nav-item active" data-view="chat"><span>◈</span> Chat</button>
@@ -24,7 +25,7 @@
     <main class="main">
       <header class="topbar"><button class="icon-btn menu-toggle" id="menuToggle">☰</button><div class="crumb">Orbit AI <span>/</span> <b id="viewName">Chat</b></div><div class="top-actions"><span class="status-dot"></span><span class="online-label">Sistema activo</span><button class="icon-btn" id="themeBtn" title="Cambiar tema">◐</button></div></header>
       <section class="view active-view" id="chatView">
-        <div class="chat-area" id="chatArea"><div class="welcome" id="welcome"><div class="welcome-mark"><img src="/logo.svg" alt=""></div><div class="eyebrow">TU ESPACIO INTELIGENTE</div><h1>¿Qué vamos a <span>crear hoy?</span></h1><p>Piensa en grande. Empieza con una idea.</p><div class="suggestions"><button class="suggestion" data-prompt="Ayúdame a organizar un proyecto nuevo."><span>✦</span><b>Organizar un proyecto</b><small>Convierte ideas en pasos claros</small></button><button class="suggestion" data-prompt="Explícame un tema difícil de forma sencilla."><span>⌁</span><b>Aprender algo nuevo</b><small>Entiende conceptos paso a paso</small></button><button class="suggestion" data-prompt="Dame ideas creativas para una aplicación."><span>◇</span><b>Generar ideas</b><small>Explora posibilidades</small></button></div></div><div id="messages" class="messages"></div></div>
+        <div class="chat-area" id="chatArea"><div class="welcome" id="welcome"><div class="welcome-mark"><img src="./logo.svg" alt=""></div><div class="eyebrow">TU ESPACIO INTELIGENTE</div><h1>¿Qué vamos a <span>crear hoy?</span></h1><p>Piensa en grande. Empieza con una idea.</p><div class="suggestions"><button class="suggestion" data-prompt="Ayúdame a organizar un proyecto nuevo."><span>✦</span><b>Organizar un proyecto</b><small>Convierte ideas en pasos claros</small></button><button class="suggestion" data-prompt="Explícame un tema difícil de forma sencilla."><span>⌁</span><b>Aprender algo nuevo</b><small>Entiende conceptos paso a paso</small></button><button class="suggestion" data-prompt="Dame ideas creativas para una aplicación."><span>◇</span><b>Generar ideas</b><small>Explora posibilidades</small></button></div></div><div id="messages" class="messages"></div></div>
         <div class="composer-wrap"><div class="composer"><textarea id="promptInput" rows="1" placeholder="Escribe tu mensaje..." aria-label="Escribe tu mensaje"></textarea><div class="composer-bottom"><button class="model-chip" id="modelChip"><span class="tiny-spark">✧</span><span id="selectedModel">Orbit Core</span><span>⌄</span></button><div><span class="demo-note">Motor local activo</span><button id="sendBtn" class="send-btn" aria-label="Enviar">↑</button></div></div><div class="model-popover hidden" id="modelPopover"></div></div><p class="disclaimer">Orbit AI puede cometer errores. Verifica la información importante.</p></div>
       </section>
       <section class="view page-view" id="modelsView"><div class="page-heading"><div class="eyebrow">CATÁLOGO</div><h1>Modelos <span>Orbit</span></h1><p>Modelos conceptuales con personalidades y especialidades distintas.</p></div><div class="model-grid" id="modelGrid"></div></section>
@@ -32,5 +33,5 @@
       <section class="view page-view" id="systemView"><div class="page-heading"><div class="eyebrow">RENDIMIENTO</div><h1>Sistema y <span>memoria</span></h1><p>Indicadores disponibles para esta versión web.</p></div><div class="stats-grid"><div class="stat-card"><span>ESTADO DE LA APP</span><strong><i class="status-dot"></i> En ejecución</strong><small>Conexión local activa</small></div><div class="stat-card"><span>ALMACENAMIENTO</span><strong id="storageValue">Calculando…</strong><small>Uso aproximado del almacenamiento web</small></div><div class="stat-card"><span>MEMORIA JS</span><strong id="heapValue">No disponible</strong><small>Heap reportado por el navegador</small></div></div><div class="panel"><div class="panel-head"><div><h3>Monitor de recursos</h3><p>La RAM total del dispositivo no está expuesta a una página web normal.</p></div><span class="live-tag">● EN VIVO</span></div><div class="resource-row"><div><b>Heap JavaScript</b><span id="heapDetail">Esperando datos del navegador</span></div><div class="meter"><i id="heapBar"></i></div></div><div class="resource-row"><div><b>Memoria persistente</b><span id="storageDetail">Calculando datos guardados</span></div><div class="meter"><i id="storageBar"></i></div></div></div><div class="notice">La medición de heap depende del navegador y no equivale a toda la RAM del teléfono o computadora. En hosting gratuito, la RAM del servidor se consulta desde el panel del proveedor.</div></section>
     </main>
   </div>
-  <div class="toast" id="toast"></div><script src="/app.js"></script>
+  <div class="toast" id="toast"></div><script src="./app.js"></script>
 </body></html>
