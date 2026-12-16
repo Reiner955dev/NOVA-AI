@@ -148,3 +148,24 @@ button{ -webkit-tap-highlight-color:transparent}
  .page-view{height:calc(100% - 56px);max-height:calc(100% - 56px)}
 }
 @media(max-width:370px){.suggestions{grid-template-columns:1fr}.suggestion{padding:10px 12px}}
+
+/* Acceso obligatorio de Orbit AI. Estilos aislados para no alterar el chat existente. */
+#app.auth-locked{display:none!important}
+.auth-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow-y:auto;padding:calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));background:#212121;color:#ececf1;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.auth-card{width:min(100%,420px);padding:30px 26px 22px;border:1px solid #34353b;border-radius:22px;background:#26272d;box-shadow:0 18px 55px #0003}
+.auth-heading{text-align:center;margin-bottom:25px}.auth-wordmark{font-size:20px;font-weight:700;letter-spacing:-.6px;margin-bottom:30px;color:#f4f4f5}
+.auth-heading h1{font-size:28px;line-height:1.2;letter-spacing:-.8px;margin:0 0 9px}.auth-heading p{font-size:13px;line-height:1.55;color:#a7a7b0;margin:0}
+.auth-google,.auth-primary{width:100%;height:46px;border:0;border-radius:12px;font-size:14px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:11px;transition:background .18s,transform .18s;cursor:pointer}
+.auth-google{background:#f3f3f4;color:#202127}.auth-google:hover{background:#fff}.google-mark{font-size:18px;font-weight:800;color:#4285f4}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:21px 0;color:#85858f;font-size:11px}.auth-divider:before,.auth-divider:after{content:"";height:1px;background:#414149;flex:1}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border-radius:11px;background:#1e1f24;margin-bottom:19px}
+.auth-tab{border:0;border-radius:8px;background:transparent;color:#a5a5ae;padding:10px 5px;font-size:12px;cursor:pointer}.auth-tab.active{background:#393a42;color:#fff}
+.auth-panel label,.auth-form label{display:block;font-size:12px;font-weight:600;color:#d6d6dc;margin:13px 0 7px}
+.auth-input{width:100%;height:45px;border:1px solid #45464f;border-radius:10px;background:#1e1f24;color:#f4f4f5;padding:0 13px;font:14px Inter,system-ui,sans-serif;outline:none}
+.auth-input:focus{border-color:#aaaab5;box-shadow:0 0 0 2px #aaaab51c}.auth-input::placeholder{color:#777780}
+.auth-primary{margin-top:15px;background:#f4f4f5;color:#1d1e22}.auth-primary:hover{background:#fff}.auth-primary:disabled,.auth-google:disabled{opacity:.55;cursor:wait}
+.auth-link{display:block;margin:15px auto 0;border:0;background:transparent;color:#c2c2ca;font-size:12px;cursor:pointer}.auth-link:hover{color:#fff}
+.auth-help{font-size:11px;line-height:1.5;color:#96969f;margin:8px 0 12px}.auth-status{min-height:34px;margin:17px 0 0;text-align:center;color:#c5c5cd;font-size:11px;line-height:1.5}.auth-status[data-error="true"]{color:#ffb4ab}
+.auth-legal{margin:9px 0 0;text-align:center;color:#777780;font-size:10px;line-height:1.5}
+#recaptcha-container{display:flex;justify-content:center;overflow:hidden;margin:8px 0}
+@media(max-width:480px){.auth-gate{padding-left:14px;padding-right:14px}.auth-card{padding:25px 19px 19px;border-radius:18px}.auth-heading h1{font-size:25px}}
