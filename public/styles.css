@@ -62,3 +62,13 @@ body{min-height:100dvh}
  .composer-wrap{width:calc(100% - 16px)}
 }
 @media(max-height:700px) and (max-width:760px){.welcome{margin:6px 0 auto}.suggestions{margin-top:11px}.suggestion{min-height:62px;padding:8px}}
+
+/* El encabezado, barra de estado y vistas comparten una sola columna flexible. */
+body{padding-top:0!important}
+.main{display:flex;flex-direction:column;min-height:0}
+.view,.view.active-view{height:auto;max-height:none;min-height:0;flex:1 1 auto}
+.chatView,.page-view{min-height:0}
+.chat-area{flex:1 1 auto;min-height:0}
+.composer-wrap{flex:0 0 auto}
+@media(max-width:760px){.view,.view.active-view{height:auto;max-height:none;min-height:0;flex:1 1 auto}.page-view{overflow-y:auto}}
+.avatar.user-avatar,.profile .avatar,.brand img,.splash-logo,.splash-name,.welcome-mark{display:none!important}
