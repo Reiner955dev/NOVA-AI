@@ -40,6 +40,20 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   @JavascriptInterface public String generate(String prompt,String model,String context){return OrbitEngine.generate(prompt,model,context);}
   @JavascriptInterface public String generate(String prompt,String model){return OrbitEngine.generate(prompt,model,"");}
   @JavascriptInterface public String version(){return OrbitEngine.version();}
+  @JavascriptInterface public void searchWeb(String rawQuery){
+   String query=rawQuery==null?"":rawQuery.trim();
+   if(query.isEmpty()||query.length()>300){runOnUiThread(()->new AlertDialog.Builder(MainActivity.this).setMessage("La búsqueda está vacía o es demasiado larga.").setPositiveButton("Aceptar",null).show());return;}
+   try{String encoded=java.net.URLEncoder.encode(query,"UTF-8");openExternalUrl("https://www.google.com/search?q="+encoded);}
+   catch(Exception e){showWebError();}
+  }
+  @JavascriptInterface public void openWebsite(String rawUrl){
+   try{
+    Uri uri=Uri.parse(rawUrl==null?"":rawUrl.trim());
+    String scheme=uri.getScheme();
+    if(uri.getHost()==null||!("https".equalsIgnoreCase(scheme)||"http".equalsIgnoreCase(scheme))||uri.getUserInfo()!=null)throw new IllegalArgumentException("URL no permitida");
+    openExternalUrl(uri.toString());
+   }catch(Exception e){showWebError();}
+  }
   @JavascriptInterface public void speak(String text){runOnUiThread(()->{if(ttsReady)tts.speak(text==null?"":text,TextToSpeech.QUEUE_FLUSH,null,"orbit-tts");else voiceEvent("onError","La voz todavía se prepara.");});}
   @JavascriptInterface public void stopSpeaking(){runOnUiThread(()->{if(tts!=null)tts.stop();});}
   @JavascriptInterface public void startListening(){runOnUiThread(()->beginListening());}
@@ -70,6 +84,17 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   checkForUpdates();
  }
 
+ private void openExternalUrl(String url){
+  runOnUiThread(()->{
+   try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}
+   catch(Exception e){showWebError();}
+  });
+ }
+ private void showWebError(){
+  runOnUiThread(()->new AlertDialog.Builder(MainActivity.this)
+   .setMessage("No se pudo abrir el navegador. Comprueba que tengas un navegador instalado y conexión a Internet.")
+   .setPositiveButton("Aceptar",null).show());
+ }
  private void checkForUpdates(){
   new Thread(()->{
    HttpURLConnection connection=null;
