@@ -72,3 +72,12 @@ body{padding-top:0!important}
 .composer-wrap{flex:0 0 auto}
 @media(max-width:760px){.view,.view.active-view{height:auto;max-height:none;min-height:0;flex:1 1 auto}.page-view{overflow-y:auto}}
 .avatar.user-avatar,.profile .avatar,.brand img,.splash-logo,.splash-name,.welcome-mark{display:none!important}
+
+/* Ajustes finales de altura: la safe area extra solo se reserva en teléfonos. */
+.topbar{height:56px;min-height:56px;flex:0 0 56px;padding-top:0}
+.composer-wrap{padding-bottom:0}
+@media(max-width:760px){
+ .topbar{height:calc(56px + var(--safe-top));min-height:calc(56px + var(--safe-top));flex-basis:calc(56px + var(--safe-top));padding-top:var(--safe-top)}
+ .composer-wrap{padding-bottom:var(--safe-bottom)}
+}
+.modal-logo{display:none!important}
