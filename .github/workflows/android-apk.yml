@@ -43,15 +43,15 @@ jobs:
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           mkdir -p release
-          cp "$APK" release/Orbit-AI-v1.0.7.apk
-          sha256sum release/Orbit-AI-v1.0.7.apk | tee release/SHA256SUMS.txt
+          cp "$APK" release/Orbit-AI-v1.0.8.apk
+          sha256sum release/Orbit-AI-v1.0.8.apk | tee release/SHA256SUMS.txt
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Orbit-AI-${{ github.run_number }}
           path: |
-            release/Orbit-AI-v1.0.7.apk
+            release/Orbit-AI-v1.0.8.apk
             release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
@@ -59,15 +59,20 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.7
-          name: Orbit AI v1.0.7
+          tag_name: v1.0.8
+          name: Orbit AI v1.0.8
           target_commitish: ${{ github.sha }}
           body: |
-            ## Orbit AI 1.0.7 — optimización de interfaz móvil
+            ## Orbit AI 1.0.8 — memoria y motor local mejorados
             
-            Esta versión mejora la adaptación de Orbit AI a teléfonos Android, corrige el área visible de la aplicación y optimiza la escritura cuando aparece el teclado.
+            Esta versión mejora la memoria local, la continuidad de las conversaciones y la selección de perfiles de respuesta dentro del chat.
             
             ### ✨ Novedades y mejoras
+            - Se incorpora Orbit Engine Local v0.2 con reconocimiento de intenciones y respuestas más organizadas.
+            - Los recuerdos explícitos y mensajes recientes se envían como contexto para dar continuidad a la conversación.
+            - El usuario puede guardar recuerdos escribiendo «Recuerda que…» y consultarlos preguntando «¿Qué recuerdas?».
+            - Los recuerdos permanecen en el almacenamiento local del dispositivo y pueden revisarse o eliminarse desde Memoria.
+            - Se retira la página independiente «Modelos IA» del menú lateral; los perfiles se seleccionan desde el chat.
             - Se ajusta el área segura de la ventana Android para evitar que el encabezado quede debajo de la barra de estado.
             - Se adapta el alto de la interfaz al viewport dinámico del teléfono y se evita el desbordamiento horizontal.
             - Se reorganizan el área de bienvenida, las tarjetas de sugerencias y el cuadro de escritura para pantallas pequeñas.
@@ -80,6 +85,7 @@ jobs:
             
             ### 🛠️ Correcciones
             - Se corrige el ajuste de la ventana Android para que la interfaz no se superponga a las barras del sistema.
+            - Se aclara que Orbit Engine Local v0.2 es un motor heurístico sin conexión, no un LLM entrenado.
             - Se corrige el cálculo de altura en pantallas móviles con barras de navegación y teclado visible.
             - Se mantiene el funcionamiento local de la aplicación cuando no hay conexión.
             - Se corrige la lectura del número de versión usado por el actualizador.
@@ -87,7 +93,7 @@ jobs:
             - Se genera un archivo SHA-256 para comprobar la integridad del APK descargado.
             
             ### 📲 Instalación
-            1. Descarga `Orbit-AI-v1.0.7.apk` desde los archivos de esta publicación.
+            1. Descarga `Orbit-AI-v1.0.8.apk` desde los archivos de esta publicación.
             2. Abre el archivo en tu dispositivo Android.
             3. Sigue la confirmación de instalación de Android.
             4. Si Android indica que la firma no coincide con una versión instalada, no desinstales todavía si necesitas conservar los datos; esa limitación debe resolverse con una firma de publicación estable.
@@ -100,12 +106,12 @@ jobs:
             - El inicio de sesión real con Google no está habilitado todavía: requiere configurar credenciales OAuth de Android.
             
             ### 📦 Archivos
-            - `Orbit-AI-v1.0.7.apk`: aplicación Android.
+            - `Orbit-AI-v1.0.8.apk`: aplicación Android.
             - `SHA256SUMS.txt`: suma SHA-256 del APK.
             
             Si encuentras un problema, indica el modelo de teléfono, versión de Android y el paso donde ocurre. No compartas contraseñas, tokens ni datos privados.
           generate_release_notes: false
           fail_on_unmatched_files: true
           files: |
-            release/Orbit-AI-v1.0.7.apk
+            release/Orbit-AI-v1.0.8.apk
             release/SHA256SUMS.txt
