@@ -72,3 +72,64 @@ send=function(){
  $("#messages").append(wait);
  setTimeout(()=>{wait.remove();const reply=window.OrbitEngine?window.OrbitEngine.generate(text,model.id,context):"Orbit Engine Local está disponible dentro de Android.";addMessage(reply,"assistant");},120);
 };
+
+
+/* Orbit AI 1.0.8 — privacy-first input handling and explicit web navigation */
+function orbitRedactSecrets(value){
+ let s=String(value||"");
+ s=s.replace(/(password|contrase(?:ñ|n)a|token|api[_ -]?key|secret|authorization)\s*[:=]\s*([^\s,;]+)/gi,"$1=[REDACTADO]");
+ s=s.replace(/Bearer\s+[A-Za-z0-9._~+/-]+=*/gi,"Bearer [REDACTADO]");
+ s=s.replace(/\b(?:gh[pousr]_[A-Za-z0-9_]{12,}|github_pat_[A-Za-z0-9_]{12,}|sk-[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,})\b/g,"[SECRETO REDACTADO]");
+ s=s.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,"[CLAVE PRIVADA REDACTADA]");
+ return s;
+}
+const orbitOriginalAddMessage=addMessage;
+addMessage=function(text,role){return orbitOriginalAddMessage(orbitRedactSecrets(text),role);};
+send=function(){
+ const input=$("#promptInput"),raw=input.value.trim();if(!raw)return;
+ const text=orbitRedactSecrets(raw);
+ if(text!==raw)toast("Por seguridad, se ocultaron posibles claves o contraseñas.");
+ input.value="";input.style.height="auto";
+ if(!activeChat)startChat();
+ addMessage(text,"user");
+ const searchMatch=text.match(/^(?:busca|buscar|investiga|investigar)\s+(?:en\s+(?:la\s+)?(?:web|internet))\s*:?\s*(.+)$/i);
+ const urlMatch=text.match(/^(?:abre|visita|navega a)\s+(https?:\/\/\S+)$/i);
+ if(searchMatch){
+  const query=orbitRedactSecrets(searchMatch[1]).slice(0,300);
+  addMessage("Voy a abrir una búsqueda web en tu navegador. Solo se enviará la consulta indicada; no se enviarán tus recuerdos ni el resto de esta conversación.","assistant");
+  if(window.OrbitEngine&&window.OrbitEngine.searchWeb)window.OrbitEngine.searchWeb(query);
+  else toast("La navegación web está disponible en la aplicación Android.");
+  return;
+ }
+ if(urlMatch){
+  addMessage("Voy a abrir esa página en tu navegador. Orbit no comparte tu historial ni tus recuerdos con el sitio.","assistant");
+  if(window.OrbitEngine&&window.OrbitEngine.openWebsite)window.OrbitEngine.openWebsite(urlMatch[1]);
+  else toast("La apertura de páginas web está disponible en la aplicación Android.");
+  return;
+ }
+ const match=text.match(/^(?:orbit[, ]*)?(?:recuerda|guarda en memoria|acuérdate)\s+(?:que\s+)?(.+)$/i);
+ if(match){
+  const item=orbitRedactSecrets(match[1].trim());
+  if(item&&!memories.some(m=>m.toLowerCase()===item.toLowerCase())){
+   memories.push(item);localStorage.setItem("orbit_memories",JSON.stringify(memories));renderMemories();
+  }
+  addMessage("Lo guardaré en la memoria de este dispositivo. No guardes contraseñas, tokens ni claves privadas en tus recuerdos.","assistant");return;
+ }
+ if(/^(?:qué|que) (?:recuerdas|sabes de mí|sabes de mi)/i.test(text.toLowerCase())){
+  addMessage(memories.length?"Estos son los recuerdos que guardaste:\n• "+memories.join("\n• "):"Todavía no has guardado recuerdos. Puedes decir «Recuerda que…» para guardar uno.","assistant");return;
+ }
+ const context=[
+  "RECUERDOS EXPLÍCITOS DEL USUARIO:",
+  memories.map((m,i)=>(i+1)+". "+orbitRedactSecrets(m)).join("\n")||"Ninguno guardado.",
+  "MENSAJES RECIENTES:",
+  (activeChat.messages||[]).slice(-8).map(m=>(m.role==="user"?"Usuario: ":"Orbit: ")+orbitRedactSecrets(m.text)).join("\n")
+ ].join("\n");
+ const model=currentModel(),wait=document.createElement("div");
+ wait.className="message";wait.id="thinking";wait.innerHTML='<div class="msg-avatar">✧</div><div class="bubble">Orbit está pensando…</div>';
+ $("#messages").append(wait);
+ setTimeout(()=>{
+  wait.remove();
+  const reply=window.OrbitEngine?window.OrbitEngine.generate(text,model.id,context):"No se pudo iniciar el asistente. Cierra y vuelve a abrir la aplicación.";
+  addMessage(reply,"assistant");
+ },120);
+};
