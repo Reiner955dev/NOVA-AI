@@ -123,7 +123,7 @@ public final class OrbitEngine {
    DecimalFormatSymbols symbols=DecimalFormatSymbols.getInstance(new Locale("es","ES"));
    DecimalFormat format=new DecimalFormat("#,##0.########",symbols);
    return format.format(value);
-  }catch(ArithmeticException ex){return "No se puede dividir entre cero.";}catch(Exception ignored){return null;}
+  }catch(ArithmeticException ex){return "La operación no está definida en los números reales (por ejemplo, división entre cero o raíz negativa).";}catch(Exception ignored){return null;}
  }
  private static String normalize(String s){
   String n=s.toLowerCase(Locale.ROOT).trim();
