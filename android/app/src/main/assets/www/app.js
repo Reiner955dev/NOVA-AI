@@ -316,7 +316,7 @@ function orbitPersist(key,value){try{localStorage.setItem(key,JSON.stringify(val
 function orbitSafeWebUrl(raw){try{const u=new URL(String(raw||"").trim());return ["http:","https:"].includes(u.protocol)&&!u.username&&!u.password?u.href:null;}catch{return null;}}
 function orbitRenderImages(){
  const grid=$("#orbitImageGrid"),empty=$("#orbitImagesEmpty");if(!grid)return;
- grid.innerHTML=orbitImages.map((item,i)=>'<article class="orbit-image-card"><img loading="lazy" src="'+escapeHtml(item.url)+'" alt="'+escapeHtml(item.title||"Imagen guardada")+'" onerror="this.closest(\'.orbit-image-card\').classList.add(\'image-error\')"><div class="orbit-image-meta"><b>'+escapeHtml(item.title||"Imagen")+'</b><button type="button" data-remove-orbit-image="'+i+'">Eliminar</button></div><small class="image-error-label">No se pudo cargar esta imagen.</small></article>').join("");
+ grid.innerHTML=orbitImages.map((item,i)=>'<article class="orbit-image-card"><img loading="lazy" src="'+escapeHtml(item.url)+'" alt="'+escapeHtml(item.title||"Imagen guardada")+'" onerror="this.parentNode.classList.add(&quot;image-error&quot;)"><div class="orbit-image-meta"><b>'+escapeHtml(item.title||"Imagen")+'</b><button type="button" data-remove-orbit-image="'+i+'">Eliminar</button></div><small class="image-error-label">No se pudo cargar esta imagen.</small></article>').join("");
  empty?.classList.toggle("hidden",orbitImages.length>0);
 }
 function orbitRenderProjects(){
