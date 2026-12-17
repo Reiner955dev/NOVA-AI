@@ -6,7 +6,7 @@ const gate = $("#authGate"), shell = $("#app"), splash = $("#splash");
 const statusNode = $("#authStatus");
 const DB_KEY = "orbit_local_accounts_v1";
 const SESSION_KEY = "orbit_local_session_v1";
-const ITERATIONS = 210000;
+const ITERATIONS = 600000;
 function status(message, error = false) {
   if (!statusNode) return;
   statusNode.textContent = message;
@@ -32,20 +32,22 @@ function readStored(key) {
   try {
     const legacy = localStorage.getItem(key);
     if (legacy && nativeStorageAvailable()) {
-      try { window.OrbitEngine.writeAuthStorage(key, legacy); } catch { /* Migración opcional. */ }
+      try { if (window.OrbitEngine.writeAuthStorage(key, legacy) === true) localStorage.removeItem(key); }
+      catch { /* Conserva la copia web si la migración falla. */ }
     }
     return legacy;
   } catch { return null; }
 }
 function writeStored(key, value) {
-  let nativeSaved = false;
   if (nativeStorageAvailable()) {
+    let nativeSaved = false;
     try { nativeSaved = window.OrbitEngine.writeAuthStorage(key, value) === true; }
     catch { nativeSaved = false; }
     if (!nativeSaved) throw new Error("PERSISTENCE_FAILED");
+    try { localStorage.removeItem(key); } catch { /* La copia nativa ya quedó guardada. */ }
+    return;
   }
-  try { localStorage.setItem(key, value); }
-  catch (error) { if (!nativeSaved) throw error; }
+  localStorage.setItem(key, value);
 }
 function removeStored(key) {
   let nativeRemoved = false;
@@ -72,10 +74,10 @@ function toBase64(bytes) {
 function fromBase64(value) {
   return Uint8Array.from(atob(value), char => char.charCodeAt(0));
 }
-async function derivePassword(password, salt) {
+async function derivePassword(password, salt, iterations = ITERATIONS) {
   if (!globalThis.crypto?.subtle) throw new Error("SECURE_CRYPTO_UNAVAILABLE");
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: ITERATIONS, hash: "SHA-256" }, material, 256);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations, hash: "SHA-256" }, material, 256);
   return new Uint8Array(bits);
 }
 async function passwordRecord(password) {
@@ -84,7 +86,9 @@ async function passwordRecord(password) {
   return { salt: toBase64(salt), hash: toBase64(hash), iterations: ITERATIONS };
 }
 async function passwordMatches(password, record) {
-  const hash = await derivePassword(password, fromBase64(record.salt));
+  const savedIterations = Number(record.iterations) || 210000;
+  const iterations = Math.max(100000, Math.min(1000000, savedIterations));
+  const hash = await derivePassword(password, fromBase64(record.salt), iterations);
   const expected = fromBase64(record.hash);
   if (hash.length !== expected.length) return false;
   let difference = 0;
@@ -95,11 +99,27 @@ function setSignedIn(username) {
   writeStored(SESSION_KEY, JSON.stringify({ username, signedInAt: Date.now() }));
   const account = readAccounts().find(item => item.username === username);
   const name = account?.displayName || username;
+  if (window.OrbitProfile) {
+    window.OrbitProfile.name = name;
+    try { localStorage.setItem("orbit_profile", JSON.stringify(window.OrbitProfile)); } catch { /* Perfil de cuenta sigue en almacenamiento nativo. */ }
+  }
   const sideName = $("#sideUserName"), accountStatus = $("#accountStatus");
   if (sideName) sideName.textContent = name;
   if (accountStatus) accountStatus.textContent = "@" + username;
   showGate(false);
 }
+window.OrbitAuth = {
+  updateDisplayName(name) {
+    const session = currentSession();
+    if (!session) return false;
+    const accounts = readAccounts();
+    const account = accounts.find(item => item.username === session.username);
+    if (!account) return false;
+    account.displayName = String(name || "").trim().slice(0, 28) || account.username;
+    saveAccounts(accounts);
+    return true;
+  }
+};
 function currentSession() {
   try {
     const session = JSON.parse(readStored(SESSION_KEY) || "null");
@@ -138,6 +158,10 @@ $("#authForm")?.addEventListener("submit", async event => {
       status("Cuenta creada y guardada correctamente en este dispositivo.");
     } else {
       if (!existing || !(await passwordMatches(password, existing))) return status("Usuario o contraseña incorrectos.", true);
+      if ((Number(existing.iterations) || 210000) < ITERATIONS) {
+        Object.assign(existing, await passwordRecord(password));
+        saveAccounts(accounts);
+      }
       setSignedIn(username);
       status("Sesión iniciada correctamente.");
     }
