@@ -382,3 +382,14 @@ body{padding:0!important;overscroll-behavior:none;overflow-x:hidden}
  .chat-area{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
  .composer-wrap{flex:0 0 auto}
 }
+
+
+/* Orbit AI 1.1.3 — drawer y zona segura inferior en Android */
+.sidebar-backdrop{display:none}
+@media(max-width:760px){
+ body.sidebar-open .sidebar-backdrop{display:block;position:fixed;inset:0;z-index:9;width:100%;height:100%;padding:0;border:0;border-radius:0;background:rgba(0,0,0,.58);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}
+ .sidebar{z-index:10;width:min(320px,82vw);padding-bottom:max(30px,env(safe-area-inset-bottom,0px) + 18px)}
+ .sidebar-bottom{padding-bottom:8px}
+ .composer-wrap{padding-bottom:max(22px,env(safe-area-inset-bottom,0px) + 14px)}
+ .disclaimer{padding:0 4px 3px;line-height:1.4}
+}
