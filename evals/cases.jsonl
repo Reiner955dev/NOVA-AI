@@ -124,3 +124,5 @@
 {"id":"comp-01","category":"razonamiento","prompt":"Diferencia entre Java y JavaScript.","model":"core","context":"","expect":["**Java frente a JavaScript**"]}
 {"id":"comp-02","category":"razonamiento","prompt":"Diferencia entre RAM y ROM.","model":"core","context":"","expect":["**RAM frente a ROM**"]}
 {"id":"comp-03","category":"razonamiento","prompt":"Compara una app y una web.","model":"core","context":"","expect":["**Aplicación web frente a aplicación móvil**"]}
+{"id":"perfil-01","category":"personalizacion","prompt":"¿Cómo me llamo?","model":"core","context":"PERFIL DEL USUARIO:\nNOMBRE VISIBLE DEL USUARIO: Lucía Pérez\nRECUERDOS EXPLÍCITOS DEL USUARIO:\nNinguno guardado.\nMENSAJES RECIENTES:","expect":["Te llamas **Lucía Pérez**"]}
+{"id":"perfil-02","category":"personalizacion","prompt":"¿Cuál es mi nombre?","model":"core","context":"PERFIL DEL USUARIO:\nNOMBRE VISIBLE DEL USUARIO: Mi espacio\nRECUERDOS EXPLÍCITOS DEL USUARIO:\nNinguno guardado.","expect":["Todavía no tengo tu nombre visible guardado"]}
