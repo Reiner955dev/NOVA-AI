@@ -39,7 +39,9 @@ public final class OrbitEngine {
   String answer;
   if(isGreeting(n)){
    answer="¡Hola! Soy Orbit. Puedo ayudarte a estudiar, planificar proyectos, desarrollar ideas, revisar código y resolver cálculos. ¿Qué quieres hacer?";
-  }else if(has(n,"gracias","muchas gracias","te lo agradezco")){\n   answer="¡De nada! Cuando quieras, seguimos con tu proyecto o tu pregunta.";\n  }else if(has(n,"quien eres","que eres","tu nombre","que puedes hacer")){
+  }else if(has(n,"gracias","muchas gracias","te lo agradezco")){
+   answer="¡De nada! Cuando quieras, seguimos con tu proyecto o tu pregunta.";
+  }else if(has(n,"quien eres","que eres","tu nombre","que puedes hacer")){
    answer="Soy Orbit, el asistente de Orbit AI. Puedo ayudarte con explicaciones, planificación, ideas, código y cálculos. Si algo no lo sé o no puedo verificarlo, te lo diré claramente.";
   }else if(has(n,"recuerda","acuérdate","guardalo","guárdalo")){
    answer="Puedo usar los recuerdos que guardaste desde la sección Memoria. Para añadir uno, escribe «Recuerda que…»; para consultarlos, pregunta «¿Qué recuerdas?». Los datos se guardan localmente en este dispositivo.";
