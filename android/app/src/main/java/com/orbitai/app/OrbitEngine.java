@@ -15,7 +15,7 @@ public final class OrbitEngine {
  private static final int MAX_INPUT=4000;
  private static final int MAX_CONTEXT=12000;
  private static final Pattern MATH_QUERY=Pattern.compile(
-  "^¿?\\s*(?:cu[aá]nto\\s+es\\s+|calcula\\s+|resuelve\\s+)?([0-9\\s().,+*/-]+)(?:\\s*[?¿])?$",
+  "^¿?\\s*(?:cu[aá]nto\\s+es\\s+|calcula\\s+|resuelve\\s+|eval[uú]a\\s+)?([0-9a-zA-Z\\s().,+*/%^_-]+)(?:\\s*[?¿])?$",
   Pattern.CASE_INSENSITIVE);
  private OrbitEngine(){}
  public static synchronized String generate(String prompt,String model){return generate(prompt,model,"");}
@@ -24,6 +24,7 @@ public final class OrbitEngine {
   if(p.isEmpty())return "Escribe una pregunta o una tarea para comenzar.";
   if(p.length()>MAX_INPUT)p=p.substring(0,MAX_INPUT);
   String n=normalize(p),context=redactSecrets(rawContext==null?"":rawContext);
+  OrbitCognitiveEngine.Route route=OrbitCognitiveEngine.route(p,model);
   if(context.length()>MAX_CONTEXT)context=context.substring(context.length()-MAX_CONTEXT);
 
   if(requestsPrivateInstructions(n)){
@@ -70,9 +71,10 @@ public final class OrbitEngine {
   }else if(has(n,"plan","organiza","organizar","horario","tareas","proyecto")){
    answer="Te propongo organizarlo con un plan claro.\n\n**Objetivo:** "+p+"\n\n- **Primero:** define el resultado que quieres conseguir.\n- **Después:** separa el trabajo en tareas pequeñas.\n- **Prioridad:** empieza por la tarea que desbloquea las demás.\n- **Revisión:** comprueba el avance y ajusta el plan.\n\nSi me das el plazo y lo que ya tienes, puedo convertirlo en pasos concretos.";
   }else{
-   answer="Entiendo tu mensaje: **"+p+"**.\n\nQuiero evitar darte una respuesta inventada. Puedo ayudarte mejor si identificamos qué necesitas: una explicación, una solución paso a paso, una idea o una revisión de algo que ya tienes.\n\nNo tengo suficiente información verificada para responder con seguridad. Puedes pedirme que abra una búsqueda web para consultar fuentes externas.";
+   answer=OrbitCognitiveEngine.fallback(p,route);
   }
 
+  answer+="\n\n**Especialista activo:** "+route.name+" · "+route.confidence+"% de coincidencia de intención.";
   if("logic".equals(model))answer+="\n\n**Modo Logic:** separa el objetivo, los datos disponibles y los pasos verificables.";
   else if("code".equals(model))answer+="\n\n**Modo Code:** prioriza estructura, claridad, explicación y pruebas.";
   else if("nova".equals(model))answer+="\n\n**Modo Nova:** explora enfoques alternativos sin perder de vista el objetivo.";
@@ -148,21 +150,44 @@ public final class OrbitEngine {
   s=s.replaceAll("\\b(?:gh[pousr]_[A-Za-z0-9_]{12,}|github_pat_[A-Za-z0-9_]{12,}|sk-[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,})\\b","[SECRETO REDACTADO]");
   return s;
  }
- public static String version(){return "Orbit Engine v0.6";}
+ public static String version(){return "Orbit Engine v0.7 · "+OrbitCognitiveEngine.specialistCount()+" especialistas";}
 
  private static final class MathParser{
-  private final String s;private int pos;
+  private final String s; private int pos;
   MathParser(String s){this.s=s;}
   double parse(){double v=expression();skip();if(pos!=s.length())throw new IllegalArgumentException();return v;}
   double expression(){double v=term();while(true){skip();if(take('+'))v+=term();else if(take('-'))v-=term();else return v;}}
-  double term(){double v=factor();while(true){skip();if(take('*'))v*=factor();else if(take('/')){double d=factor();if(d==0)throw new ArithmeticException();v/=d;}else return v;}}
-  double factor(){
-   skip();if(take('+'))return factor();if(take('-'))return -factor();
+  double term(){double v=unary();while(true){skip();if(take('*'))v*=unary();else if(take('/')){double d=unary();if(d==0)throw new ArithmeticException();v/=d;}else if(take('%')){double d=unary();if(d==0)throw new ArithmeticException();v%=d;}else return checked(v);}}
+  double unary(){skip();if(take('+'))return unary();if(take('-'))return -unary();return power();}
+  double power(){double base=primary();skip();if(take('^'))return checked(Math.pow(base,unary()));return base;}
+  double primary(){
+   skip();
    if(take('(')){double v=expression();skip();if(!take(')'))throw new IllegalArgumentException();return v;}
-   int start=pos;while(pos<s.length()&&(Character.isDigit(s.charAt(pos))||s.charAt(pos)=='.'))pos++;
-   if(start==pos)throw new IllegalArgumentException();
-   return Double.parseDouble(s.substring(start,pos));
+   if(pos<s.length()&&Character.isLetter(s.charAt(pos))){
+    int begin=pos;while(pos<s.length()&&Character.isLetter(s.charAt(pos)))pos++;
+    String name=s.substring(begin,pos).toLowerCase(Locale.ROOT);
+    if("pi".equals(name))return Math.PI;if("e".equals(name))return Math.E;
+    skip();if(!take('('))throw new IllegalArgumentException();
+    double x=expression();skip();if(!take(')'))throw new IllegalArgumentException();
+    switch(name){
+     case "sqrt":if(x<0)throw new ArithmeticException();return checked(Math.sqrt(x));
+     case "abs":return Math.abs(x);
+     case "sin":return checked(Math.sin(x));
+     case "cos":return checked(Math.cos(x));
+     case "tan":return checked(Math.tan(x));
+     case "log":if(x<=0)throw new ArithmeticException();return checked(Math.log10(x));
+     case "ln":if(x<=0)throw new ArithmeticException();return checked(Math.log(x));
+     case "floor":return Math.floor(x);
+     case "ceil":return Math.ceil(x);
+     case "round":return Math.rint(x);
+     default:throw new IllegalArgumentException();
+    }
+   }
+   int begin=pos;while(pos<s.length()&&(Character.isDigit(s.charAt(pos))||s.charAt(pos)=='.'))pos++;
+   if(begin==pos)throw new IllegalArgumentException();
+   return Double.parseDouble(s.substring(begin,pos));
   }
+  double checked(double v){if(!Double.isFinite(v)||Math.abs(v)>1.0e15)throw new ArithmeticException();return v;}
   void skip(){while(pos<s.length()&&Character.isWhitespace(s.charAt(pos)))pos++;}
   boolean take(char c){if(pos<s.length()&&s.charAt(pos)==c){pos++;return true;}return false;}
  }
