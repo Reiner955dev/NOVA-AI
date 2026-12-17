@@ -91,9 +91,16 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   @Override @SuppressWarnings("deprecation") public WebResourceResponse shouldInterceptRequest(WebView v,String u){return assetLoader.shouldInterceptRequest(Uri.parse(u));}
  }
  @Override public void onCreate(Bundle b){super.onCreate(b);
-  WindowCompat.setDecorFitsSystemWindows(getWindow(),true);
+  // Edge-to-edge controlado: los insets reales se aplican una sola vez al WebView.
+  WindowCompat.setDecorFitsSystemWindows(getWindow(),false);
   getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-  // Las barras del sistema permanecen fuera del contenido WebView; Android aplica los insets al WebView.\n  getWindow().setStatusBarColor(Color.rgb(33,33,33));getWindow().setNavigationBarColor(Color.rgb(33,33,33));
+  getWindow().getDecorView().setSystemUiVisibility(0);
+  getWindow().setStatusBarColor(Color.rgb(33,33,33));
+  getWindow().setNavigationBarColor(Color.rgb(33,33,33));
+  if(android.os.Build.VERSION.SDK_INT>=29){
+   getWindow().setStatusBarContrastEnforced(false);
+   getWindow().setNavigationBarContrastEnforced(false);
+  }
   assetLoader=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
   webView=new WebView(this);webView.setBackgroundColor(Color.rgb(11,13,18));WebSettings s=webView.getSettings();
   s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setDatabaseEnabled(true);s.setLoadsImagesAutomatically(true);
