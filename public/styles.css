@@ -120,3 +120,32 @@ body{padding-top:0!important}
  .orbit-image-card img{height:105px}
  .setting-two{grid-template-columns:1fr}
 }
+
+
+/* Orbit AI blue-green identity: visual redesign without changing chat/engine logic. */
+:root{--purple:#2f8fe8;--blue:#2588e8;--teal:#21bd8a;--green:#21bd8a;--orbit-blue:#2588e8;--orbit-green:#21bd8a}
+.splash-name span,.brand-ai{color:var(--orbit-blue)}
+.loader i{background:linear-gradient(90deg,var(--orbit-blue),var(--orbit-green))}
+.new-chat{background:linear-gradient(110deg,var(--orbit-blue),var(--orbit-green));box-shadow:0 6px 22px #2588e82b}
+.nav-item span,.eyebrow{color:var(--orbit-blue)}
+.welcome h1 span,.page-heading h1 span{background:linear-gradient(90deg,#65b5ff,var(--orbit-blue),#54d9a7);background-clip:text;color:transparent}
+.welcome-mark{box-shadow:0 0 50px #2588e81b}
+.suggestion:hover{border-color:#2588e8}
+.suggestion span{color:#54a8f4}
+.model-icon{background:#182d42;color:#72b8ff}
+.model-card .tag{color:#80d9b4;background:#17372f}
+.outline-btn{border-color:#31516b;background:#172c40;color:#d9eaff}
+.meter i{background:linear-gradient(90deg,var(--orbit-blue),var(--orbit-green))}
+.composer:focus-within{border-color:var(--orbit-blue)}
+.send-btn{background:linear-gradient(135deg,var(--orbit-blue),var(--orbit-green))}
+.model-chip{color:#b9ddff}
+.auth-primary{background:linear-gradient(110deg,var(--orbit-blue),var(--orbit-green));color:#fff}
+.auth-primary:hover{background:linear-gradient(110deg,#1977d0,#159e70)}
+.auth-input:focus{border-color:var(--orbit-blue);box-shadow:0 0 0 2px #2588e81c}
+@media(max-width:760px){
+ .app-shell{height:100dvh;min-height:0;max-height:100dvh}
+ .main,.view.active-view,.chat-area{min-height:0}
+ .view.active-view{overflow:hidden}
+ .chat-area{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .composer-wrap{flex:0 0 auto}
+}
