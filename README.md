@@ -345,3 +345,6 @@ No adjuntes contraseñas, tokens ni información privada.
   <strong>Orbit AI</strong><br>
   <sub>Un proyecto independiente en evolución. Construido paso a paso, con transparencia sobre sus capacidades actuales.</sub>
 </div>
+
+
+<!-- Build de validación de mejoras de interfaz y herramientas locales; no representa una nueva versión publicada. -->
