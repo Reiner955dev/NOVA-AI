@@ -82,3 +82,13 @@ La versión oficial publicada actualmente es **1.1.0**. El workflow de esta rama
 ## Corrección de cuentas locales 1.1.1
 
 En Android, las cuentas y la sesión se guardan en `SharedPreferences` mediante el puente nativo de la aplicación, con respaldo compatible en `localStorage`. La contraseña nunca se almacena en texto plano: se conserva un hash PBKDF2-SHA-256 con salt aleatorio. Las cuentas siguen siendo locales a ese dispositivo; no existe sincronización entre teléfonos ni recuperación remota de contraseñas.
+
+
+## Corrección de pantalla Android 1.1.2
+
+- Edge-to-edge con insets nativos aplicados una sola vez al WebView.
+- Atrás, Inicio y Aplicaciones recientes permanecen visibles en la barra de navegación del sistema.
+- Espacio correcto para barra de estado, navegación, recortes de pantalla y teclado.
+- Se oculta la barra de estado simulada para evitar duplicar hora, señal y batería.
+- Chat, compositor, menú lateral y vistas se ajustan a pantallas pequeñas.
+- No se modifica el almacenamiento de conversaciones ni de cuentas.
