@@ -34,7 +34,7 @@ public final class OrbitReasoner {
             return "**Función**\n\nUnidad reutilizable de código que realiza una tarea. Puede recibir parámetros y devolver un resultado. Facilita probar y mantener un programa.";
         if (containsAny(n, "que es un bucle", "que es un ciclo", "define bucle"))
             return "**Bucle**\n\nEstructura que repite instrucciones mientras se cumpla una condición o durante un número definido de iteraciones. Necesita una condición de salida.";
-        if (containsAny(n, "que es una api", "define api"))
+        if (containsAny(n, "que es una api", "define api", "que significa una api"))
             return "**API**\n\nInterfaz que define cómo un programa solicita funciones o datos a otro sistema. Especifica operaciones, entradas, salidas y reglas de comunicación.";
         if (containsAny(n, "que es un grafo", "define grafo"))
             return "**Grafo**\n\nEstructura formada por nodos y conexiones llamadas aristas. Representa relaciones, rutas, dependencias y redes de conocimiento.";
