@@ -12,7 +12,7 @@ function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show")
 function currentModel(){return MODELS.find(m=>m.id===selected)||MODELS[0]}
 function renderModelChoices(){const pop=$("#modelPopover");pop.innerHTML=MODELS.map(m=>`<button class="model-option" data-model="${m.id}">${m.icon} &nbsp;${m.name}<small>${m.role}</small></button>`).join("");$("#modelGrid").innerHTML=MODELS.map(m=>`<article class="model-card"><div class="model-card-top"><div class="model-icon">${m.icon}</div><div><h3>${m.name}</h3><p style="margin:4px 0 0">${m.role}</p></div><span class="tag">${m.id==="vision"?"PRÓXIMAMENTE":"CONCEPTO"}</span></div><p>${m.desc}</p><button class="outline-btn" data-use-model="${m.id}">Usar modelo</button></article>`).join("");}
 function chooseModel(id){selected=id;$("#selectedModel").textContent=currentModel().name;$("#modelPopover").classList.add("hidden");}
-function showView(name){$$(".view").forEach(v=>v.classList.remove("active-view"));$("#"+name+"View").classList.add("active-view");$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#viewName").textContent={chat:"Chat",models:"Modelos IA",memory:"Memoria",system:"Sistema y RAM"}[name];$("#sidebar").classList.remove("open");if(name==="memory")renderMemories();if(name==="system")updateResources();}
+function showView(name){$$(".view").forEach(v=>v.classList.remove("active-view"));$("#"+name+"View").classList.add("active-view");$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#viewName").textContent={chat:"Chat",models:"Modelos IA",memory:"Memoria",system:"Sistema y RAM"}[name];$("#sidebar").classList.remove("open");if(name==="memory")renderMemories();if(name==="system")updateResources();if(name==="images")orbitRenderImages();if(name==="projects")orbitRenderProjects();if(name==="plugins")orbitRenderMcp();}
 function renderRecent(){$("#recentChats").innerHTML=chats.slice().reverse().slice(0,8).map(c=>`<button class="recent-chat" data-chat="${c.id}">${escapeHtml(c.title)}</button>`).join("");}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function startChat(){activeChat={id:Date.now(),title:"Nuevo chat",model:selected,messages:[]};chats.push(activeChat);save();$("#messages").innerHTML="";$("#welcome").classList.remove("hidden");renderRecent();showView("chat");}
@@ -187,3 +187,53 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)orbitCheck
 window.addEventListener("online",orbitCheckUpdate);
 setInterval(orbitCheckUpdate,30*60*1000);
 orbitUpdateSendState();
+
+/* Orbit AI — Imágenes, proyectos y servidores MCP (almacenamiento local). */
+function orbitReadList(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[];}catch{return [];}}
+let orbitImages=orbitReadList("orbit_images_v1");
+let orbitProjects=orbitReadList("orbit_projects_v1");
+let orbitMcpServers=orbitReadList("orbit_mcp_servers_v1");
+function orbitPersist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){toast("No hay espacio suficiente en el almacenamiento del dispositivo.");return false;}}
+function orbitSafeWebUrl(raw){try{const u=new URL(String(raw||"").trim());return ["http:","https:"].includes(u.protocol)&&!u.username&&!u.password?u.href:null;}catch{return null;}}
+function orbitRenderImages(){
+ const grid=$("#orbitImageGrid"),empty=$("#orbitImagesEmpty");if(!grid)return;
+ grid.innerHTML=orbitImages.map((item,i)=>'<article class="orbit-image-card"><img loading="lazy" src="'+escapeHtml(item.url)+'" alt="'+escapeHtml(item.title||"Imagen guardada")+'" onerror="this.closest(\'.orbit-image-card\').classList.add(\'image-error\')"><div class="orbit-image-meta"><b>'+escapeHtml(item.title||"Imagen")+'</b><button type="button" data-remove-orbit-image="'+i+'">Eliminar</button></div><small class="image-error-label">No se pudo cargar esta imagen.</small></article>').join("");
+ empty?.classList.toggle("hidden",orbitImages.length>0);
+}
+function orbitRenderProjects(){
+ const list=$("#orbitProjectsList"),empty=$("#orbitProjectsEmpty");if(!list)return;
+ list.innerHTML=orbitProjects.map((item,i)=>'<article class="orbit-project-card"><div class="orbit-project-icon">▣</div><h3>'+escapeHtml(item.name)+'</h3><p>'+escapeHtml(item.description||"Sin descripción")+'</p><small>Creado: '+escapeHtml(item.created||"")+'</small><button type="button" data-remove-orbit-project="'+i+'">Eliminar proyecto</button></article>').join("");
+ empty?.classList.toggle("hidden",orbitProjects.length>0);
+}
+function orbitRenderMcp(){
+ const list=$("#orbitMcpList"),empty=$("#orbitMcpEmpty");if(!list)return;
+ list.innerHTML=orbitMcpServers.map((item,i)=>'<div class="memory-item orbit-mcp-item"><span><b>⌘ '+escapeHtml(item.name)+'</b><br><small>'+escapeHtml(item.url)+'</small><br><small class="mcp-pending">Guardado · conexión pendiente de integración</small></span><button type="button" data-remove-orbit-mcp="'+i+'">Eliminar</button></div>').join("");
+ empty?.classList.toggle("hidden",orbitMcpServers.length>0);
+}
+function orbitAddImage(){
+ const url=orbitSafeWebUrl(prompt("Pega el enlace directo de la imagen (https:// o http://):"));if(!url){toast("Introduce un enlace de imagen válido.");return;}
+ const title=(prompt("Nombre para esta imagen:")||"Imagen guardada").trim().slice(0,80);
+ orbitImages.unshift({url,title:title||"Imagen guardada",created:new Date().toLocaleDateString()});
+ if(orbitPersist("orbit_images_v1",orbitImages)){orbitRenderImages();toast("Imagen añadida a tu colección.");}
+}
+function orbitAddProject(){
+ const name=(prompt("Nombre del proyecto:")||"").trim();if(!name)return;
+ const description=(prompt("Descripción u objetivo del proyecto:")||"").trim().slice(0,1200);
+ orbitProjects.unshift({name:name.slice(0,80),description,created:new Date().toLocaleDateString()});
+ if(orbitPersist("orbit_projects_v1",orbitProjects)){orbitRenderProjects();toast("Proyecto creado.");}
+}
+function orbitAddMcp(){
+ const name=(prompt("Nombre del servidor MCP:")||"").trim();if(!name)return;
+ const url=orbitSafeWebUrl(prompt("URL HTTPS/HTTP del servidor MCP:"));
+ if(!url){toast("La dirección del servidor no es válida.");return;}
+ if(orbitMcpServers.some(x=>x.url===url)){toast("Ese servidor ya está guardado.");return;}
+ orbitMcpServers.unshift({name:name.slice(0,80),url,created:new Date().toISOString()});
+ if(orbitPersist("orbit_mcp_servers_v1",orbitMcpServers)){orbitRenderMcp();toast("Servidor MCP guardado. Aún no está conectado.");}
+}
+$("#addOrbitImage")?.addEventListener("click",orbitAddImage);
+$("#addOrbitProject")?.addEventListener("click",orbitAddProject);
+$("#addOrbitMcp")?.addEventListener("click",orbitAddMcp);
+$("#orbitImageGrid")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove-orbit-image]");if(!b)return;orbitImages.splice(Number(b.dataset.removeOrbitImage),1);if(orbitPersist("orbit_images_v1",orbitImages))orbitRenderImages();});
+$("#orbitProjectsList")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove-orbit-project]");if(!b)return;orbitProjects.splice(Number(b.dataset.removeOrbitProject),1);if(orbitPersist("orbit_projects_v1",orbitProjects))orbitRenderProjects();});
+$("#orbitMcpList")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove-orbit-mcp]");if(!b)return;orbitMcpServers.splice(Number(b.dataset.removeOrbitMcp),1);if(orbitPersist("orbit_mcp_servers_v1",orbitMcpServers))orbitRenderMcp();});
+orbitRenderImages();orbitRenderProjects();orbitRenderMcp();
