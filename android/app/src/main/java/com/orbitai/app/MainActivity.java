@@ -63,6 +63,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
    return getSharedPreferences("orbit_auth_store",MODE_PRIVATE).edit().remove(key).commit();
   }
 
+  @JavascriptInterface public void openLiveStudio(){runOnUiThread(()->startActivity(new Intent(MainActivity.this,LiveStudioActivity.class)));}
   @JavascriptInterface public void searchWeb(String rawQuery){
    String query=rawQuery==null?"":rawQuery.trim();
    if(query.isEmpty()||query.length()>300){runOnUiThread(()->new AlertDialog.Builder(MainActivity.this).setMessage("La búsqueda está vacía o es demasiado larga.").setPositiveButton("Aceptar",null).show());return;}
