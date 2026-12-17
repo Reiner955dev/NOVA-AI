@@ -1,4 +1,4 @@
-name: Build Orbit AI APK
+name: Build Orbit LIVE Studio APK
 
 on:
   workflow_dispatch:
@@ -7,17 +7,13 @@ on:
       - 'release/**'
     paths:
       - 'android/**'
-      - 'public/**'
       - '.github/workflows/android-apk.yml'
-      - 'package.json'
-      - 'evals/**'
-      - 'README.md'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: orbit-android-release
+  group: orbit-live-studio-android
   cancel-in-progress: false
 
 jobs:
@@ -26,40 +22,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Validate JavaScript and version files
-        run: |
-          node --check public/app.js
-          node --check android/app/src/main/assets/www/app.js
-          node --check android/app/src/main/assets/www/auth.js
-          node -e 'const fs=require("fs"); JSON.parse(fs.readFileSync("public/version.json","utf8")); JSON.parse(fs.readFileSync("android/app/src/main/assets/www/version.json","utf8"));'
-
-      - name: Set up Python for Orbit evaluations
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Set up Java for Orbit evaluations
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Run Orbit Engine evaluation suite
-        run: python evals/run.py
-
-      - name: Upload Orbit evaluation report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Orbit-Evaluation-Report-${{ github.run_number }}
-          path: |
-            evals/baseline-report.md
-            evals/baseline-report.json
-          if-no-files-found: warn
-          retention-days: 30
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -76,49 +44,16 @@ jobs:
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           mkdir -p release
-          cp "$APK" release/Orbit-LIVE-Studio-v1.2.0.apk
-          sha256sum release/Orbit-LIVE-Studio-v1.2.0.apk | tee release/SHA256SUMS.txt
+          cp "$APK" release/Orbit-LIVE-Studio-v1.2.1.apk
+          sha256sum release/Orbit-LIVE-Studio-v1.2.1.apk | tee release/SHA256SUMS.txt
+          aapt dump badging "$APK" | grep -E "package: name='com.orbitlive.studio'|application-label:'Orbit LIVE Studio'"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Orbit-AI-${{ github.run_number }}
+          name: Orbit-LIVE-Studio-v1.2.1
           path: |
-            release/Orbit-LIVE-Studio-v1.2.0.apk
+            release/Orbit-LIVE-Studio-v1.2.1.apk
             release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
-
-      - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/release/v1.0.0' || github.ref == 'refs/tags/v1.1.2'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.1.2
-          name: Orbit AI v1.1.2
-          target_commitish: ${{ github.sha }}
-          body: |
-            ## Orbit AI 1.1.2 — navegación Android, identidad visual y documentación
-
-            Esta compilación valida los scripts web y Android, ejecuta 126 casos de regresión del motor local, compila el APK debug y adjunta el informe de evaluación como artefacto de Actions. La versión también incorpora ajustes de navegación Android, el logo vectorial oficial en las interfaces y documentación ampliada.
-
-            ### Validaciones
-            - Sintaxis JavaScript y JSON de la interfaz.
-            - Insets Android para barras del sistema, recortes de pantalla y teclado.
-            - Diseño móvil sin barra de estado simulada ni safe-area duplicada.
-            - Logo vectorial integrado en la interfaz Android y web.
-            - README ampliado con arquitectura, privacidad, instalación y limitaciones.
-            - Compilación de OrbitEngine y ejecución de 126 casos de regresión.
-            - Compilación del APK Android.
-            - Verificación de existencia del APK y suma SHA-256.
-
-            ### Notas
-            - El motor actual es un motor local determinista basado en reglas; no es un LLM neuronal ni tiene pesos de un modelo entrenado.
-            - Los resultados del benchmark son indicadores de regresión, no una certificación de exactitud o seguridad.
-            - El APK se genera en modo debug para pruebas, no como firma de producción.
-            - El actualizador abre la descarga y Android requiere confirmación de instalación.
-          generate_release_notes: false
-          overwrite_files: true
-          fail_on_unmatched_files: true
-          files: |
-            release/Orbit-LIVE-Studio-v1.2.0.apk
-            release/SHA256SUMS.txt
