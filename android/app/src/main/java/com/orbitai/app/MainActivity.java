@@ -18,6 +18,15 @@ import android.net.Uri;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import androidx.webkit.WebViewAssetLoader;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -35,11 +44,13 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity implements TextToSpeech.OnInitListener {
  private static final int AUDIO_PERMISSION=7401;
+ private static final String AUTH_KEY_ALIAS="orbit_auth_store_key_v1";
  private WebView webView; private WebViewAssetLoader assetLoader;
  private TextToSpeech tts; private SpeechRecognizer recognizer; private boolean ttsReady=false;
  public final class OrbitBridge {
-  @JavascriptInterface public String generate(String prompt,String model,String context){return OrbitEngine.generate(prompt,model,context);}
-  @JavascriptInterface public String generate(String prompt,String model){return OrbitEngine.generate(prompt,model,"");}
+  private String generateSafely(String prompt,String model,String context){try{return OrbitEngine.generate(prompt,model,context);}catch(Exception e){return "No se pudo generar una respuesta. Inténtalo de nuevo.";}}
+  @JavascriptInterface public String generate(String prompt,String model,String context){return generateSafely(prompt,model,context);}
+  @JavascriptInterface public String generate(String prompt,String model){return generateSafely(prompt,model,"");}
   @JavascriptInterface public String version(){return OrbitEngine.version();}
   // Almacenamiento nativo persistente para las cuentas locales.
   // Solo se exponen claves de autenticación; nunca se guarda la contraseña en texto plano.
@@ -48,14 +59,23 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   }
   @JavascriptInterface public String readAuthStorage(String key){
    if(!isAuthStorageKey(key))return null;
-   return getSharedPreferences("orbit_auth_store",MODE_PRIVATE).getString(key,null);
+   try{
+    android.content.SharedPreferences prefs=getSharedPreferences("orbit_auth_store",MODE_PRIVATE);
+    String stored=prefs.getString(key,null);
+    if(stored==null)return null;
+    if(stored.startsWith("enc:v1:")){String plain=decryptAuthValue(stored);validateAuthJson(key,plain);return plain;}
+    validateAuthJson(key,stored);
+    String migrated=encryptAuthValue(stored);
+    if(!prefs.edit().putString(key,migrated).commit())return null;
+    return stored;
+   }catch(Exception e){return null;}
   }
   @JavascriptInterface public boolean writeAuthStorage(String key,String value){
    if(!isAuthStorageKey(key)||value==null||value.length()>262144)return false;
    try{
-    if("orbit_local_accounts_v1".equals(key))new JSONArray(value);
-    else new JSONObject(value);
-    return getSharedPreferences("orbit_auth_store",MODE_PRIVATE).edit().putString(key,value).commit();
+    validateAuthJson(key,value);
+    String encrypted=encryptAuthValue(value);
+    return getSharedPreferences("orbit_auth_store",MODE_PRIVATE).edit().putString(key,encrypted).commit();
    }catch(Exception e){return false;}
   }
   @JavascriptInterface public boolean removeAuthStorage(String key){
@@ -87,6 +107,15 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   @JavascriptInterface public void stopListening(){runOnUiThread(()->{if(recognizer!=null)recognizer.stopListening();});}
  }
  private final class LocalContentClient extends WebViewClientCompat {
+  private boolean routeNavigation(Uri uri,boolean mainFrame){
+   String scheme=uri.getScheme(),host=uri.getHost(),path=uri.getPath();
+   boolean local="https".equalsIgnoreCase(scheme)&&"appassets.androidplatform.net".equalsIgnoreCase(host)&&path!=null&&path.startsWith("/assets/");
+   if(local)return false;
+   if(mainFrame&&host!=null&&("https".equalsIgnoreCase(scheme)||"http".equalsIgnoreCase(scheme)))openExternalUrl(uri.toString());
+   return true;
+  }
+  @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return routeNavigation(r.getUrl(),r.isForMainFrame());}
+  @Override @SuppressWarnings("deprecation") public boolean shouldOverrideUrlLoading(WebView v,String u){return routeNavigation(Uri.parse(u),true);}
   @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){return assetLoader.shouldInterceptRequest(r.getUrl());}
   @Override @SuppressWarnings("deprecation") public WebResourceResponse shouldInterceptRequest(WebView v,String u){return assetLoader.shouldInterceptRequest(Uri.parse(u));}
  }
@@ -125,6 +154,31 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   // Las actualizaciones se consultan desde el módulo web compartido (version.json), sin duplicar avisos nativos.
  }
 
+ private void validateAuthJson(String key,String value)throws Exception{
+  if("orbit_local_accounts_v1".equals(key))new JSONArray(value);else new JSONObject(value);
+ }
+ private SecretKey getOrCreateAuthKey()throws Exception{
+  KeyStore store=KeyStore.getInstance("AndroidKeyStore");store.load(null);
+  if(store.containsAlias(AUTH_KEY_ALIAS))return (SecretKey)store.getKey(AUTH_KEY_ALIAS,null);
+  KeyGenerator generator=KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore");
+  generator.init(new KeyGenParameterSpec.Builder(AUTH_KEY_ALIAS,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
+   .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+   .setKeySize(256).setRandomizedEncryptionRequired(true).build());
+  return generator.generateKey();
+ }
+ private String encryptAuthValue(String value)throws Exception{
+  Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");cipher.init(Cipher.ENCRYPT_MODE,getOrCreateAuthKey());
+  byte[] iv=cipher.getIV(),body=cipher.doFinal(value.getBytes(StandardCharsets.UTF_8));
+  byte[] packed=new byte[iv.length+body.length];System.arraycopy(iv,0,packed,0,iv.length);System.arraycopy(body,0,packed,iv.length,body.length);
+  return "enc:v1:"+Base64.encodeToString(packed,Base64.NO_WRAP);
+ }
+ private String decryptAuthValue(String stored)throws Exception{
+  byte[] packed=Base64.decode(stored.substring("enc:v1:".length()),Base64.NO_WRAP);
+  if(packed.length<29)throw new IllegalArgumentException("Datos cifrados incompletos");
+  byte[] iv=new byte[12],body=new byte[packed.length-12];System.arraycopy(packed,0,iv,0,12);System.arraycopy(packed,12,body,0,body.length);
+  Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");cipher.init(Cipher.DECRYPT_MODE,getOrCreateAuthKey(),new GCMParameterSpec(128,iv));
+  return new String(cipher.doFinal(body),StandardCharsets.UTF_8);
+ }
  private void openExternalUrl(String url){
   runOnUiThread(()->{
    try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}

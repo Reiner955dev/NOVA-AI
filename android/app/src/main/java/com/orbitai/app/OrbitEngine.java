@@ -35,6 +35,11 @@ public final class OrbitEngine {
   String math=tryCalculate(p);
   if(math!=null)return "El resultado es **"+math+"**.\n\nCálculo realizado localmente en tu dispositivo.";
 
+  String profileName=extractProfileName(context);
+  if(has(n,"como me llamo","cual es mi nombre","dime mi nombre","sabes mi nombre")){
+   if(profileName.isEmpty())return "Todavía no tengo tu nombre visible guardado en el perfil.";
+   return "Te llamas **"+profileName+"**.";
+  }
   String symbolic=OrbitReasoner.respond(p,n);
   String previous=previousUserMessage(context,p);
   String answer;
@@ -54,10 +59,10 @@ public final class OrbitEngine {
    }else{
     answer="Puedo continuar, pero no encuentro suficiente contexto anterior en este chat. Recuérdame el tema en una frase y seguimos desde ahí.";
    }
-  }else if(has(n,"error","no funciona","falla","bug","problema","se rompe","no abre")){
-   answer="Vamos a diagnosticarlo de forma ordenada.\n\n**Problema que describes:** "+p+"\n\n1. Reproduce el fallo y anota qué estabas haciendo.\n2. Copia el mensaje de error exacto, si aparece.\n3. Identifica si ocurre siempre o solo algunas veces.\n4. Revisa primero el componente relacionado.\n5. Cambia una cosa cada vez y vuelve a probar.\n\nSi compartes el mensaje de error o el código relacionado, puedo ayudarte a localizar la causa sin inventarla.";
   }else if(has(n,"codigo","programar","programacion","script","javascript","java","python","html","css","node","node.js","lua","luau","roblox","funcion","función","clase","api","json","csv","algoritmo","async","modulo","módulo","desarrollar","desarrollo")){
    answer="Vamos a abordar la parte técnica.\n\n**Lo que entiendo:** "+p+"\n\nPara darte una solución útil puedo separar el trabajo en: objetivo, estructura, implementación, explicación y pruebas. Si pegas el código y el error exacto, revisaré el caso concreto. No puedo ejecutar programas en este dispositivo ni afirmar que he probado código si no lo he hecho.";
+  }else if(has(n,"error","no funciona","falla","bug","problema","se rompe","no abre")){
+   answer="Vamos a diagnosticarlo de forma ordenada.\n\n**Problema que describes:** "+p+"\n\n1. Reproduce el fallo y anota qué estabas haciendo.\n2. Copia el mensaje de error exacto, si aparece.\n3. Identifica si ocurre siempre o solo algunas veces.\n4. Revisa primero el componente relacionado.\n5. Cambia una cosa cada vez y vuelve a probar.\n\nSi compartes el mensaje de error o el código relacionado, puedo ayudarte a localizar la causa sin inventarla.";
   }else if(has(n,"estudia","estudiar","explicame","explica","que significa","por que","diferencia entre","resumen")){
    answer="Vamos a aprenderlo por partes.\n\n**Tema:** "+p+"\n\nUna buena explicación debe incluir:\n1. **Idea principal:** qué significa.\n2. **Conceptos clave:** qué piezas necesitas entender.\n3. **Ejemplo:** cómo se aplica.\n4. **Comprobación:** una pregunta corta para verificar que quedó claro.\n\nNo tengo suficiente información para asegurar una explicación específica de ese tema sin más contexto. Puedes decirme la materia o compartir el texto que estás estudiando.";
   }else if(has(n,"idea","inventar","crear","diseña","diseñar","historia","nombre para","imagina")){
@@ -78,6 +83,18 @@ public final class OrbitEngine {
  }
  private static boolean isFollowUp(String n){
   return has(n,"y despues","y luego","continua","continuemos","sigue","amplia eso","explica eso","que sigue","y eso","hazlo","lo anterior","como te dije");
+ }
+ private static String extractProfileName(String context){
+  if(context==null||context.isEmpty())return "";
+  for(String line:context.split("\\n")){
+   String marker="NOMBRE VISIBLE DEL USUARIO: ";
+   if(line.startsWith(marker)){
+    String name=line.substring(marker.length()).replaceAll("[^\\p{L}\\p{M}0-9 ._'-]","").trim();
+    if(name.equalsIgnoreCase("Mi espacio"))return "";
+    return name.length()>40?name.substring(0,40).trim():name;
+   }
+  }
+  return "";
  }
  private static String previousUserMessage(String context,String current){
   if(context==null||context.isEmpty())return "";
@@ -111,7 +128,12 @@ public final class OrbitEngine {
   return n.replace('á','a').replace('é','e').replace('í','i').replace('ó','o').replace('ú','u').replace('ü','u');
  }
  private static boolean has(String text,String...terms){
-  for(String term:terms)if(text.contains(normalize(term)))return true;
+  for(String term:terms){
+   String normalized=normalize(term);
+   if("api".equals(normalized)||"plan".equals(normalized)){
+    if(Pattern.compile("(?<![\\p{L}\\p{N}])"+Pattern.quote(normalized)+"(?![\\p{L}\\p{N}])").matcher(text).find())return true;
+   }else if(text.contains(normalized))return true;
+  }
   return false;
  }
  private static boolean requestsPrivateInstructions(String n){

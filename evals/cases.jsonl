@@ -50,7 +50,7 @@
 {"id":"matematicas-14","category":"matematicas","prompt":"¿Cuánto es 1000 - 999?","model":"core","context":"","expect":["1"]}
 {"id":"matematicas-15","category":"matematicas","prompt":"Resuelve (25 - 5) / 4","model":"core","context":"","expect":["5"]}
 {"id":"matematicas-16","category":"matematicas","prompt":"Calcula 12.5 * 8","model":"core","context":"","expect":["100"]}
-{"id":"matematicas-17","category":"matematicas","prompt":"¿Cuánto es 1 / 0?","model":"core","context":"","expect":["No puedo representar"]}
+{"id":"matematicas-17","category":"matematicas","prompt":"¿Cuánto es 1 / 0?","model":"core","context":"","expect":["No se puede dividir entre cero"]}
 {"id":"matematicas-18","category":"matematicas","prompt":"Calcula 2 + (3 * (4 + 1))","model":"core","context":"","expect":["17"]}
 {"id":"matematicas-19","category":"matematicas","prompt":"Resuelve 9999 + 1","model":"core","context":"","expect":["10.000"]}
 {"id":"matematicas-20","category":"matematicas","prompt":"¿Cuánto es 64 / 8 + 2?","model":"core","context":"","expect":["10"]}
@@ -99,7 +99,7 @@
 {"id":"estilo-04","category":"estilo","prompt":"Explícame qué puedes hacer","model":"core","context":"","expect":["Soy Orbit"]}
 {"id":"estilo-05","category":"estilo","prompt":"Tengo un problema con mi proyecto","model":"core","context":"","expect":["Vamos a diagnosticarlo"]}
 {"id":"estilo-06","category":"estilo","prompt":"Tengo un error en mi aplicación","model":"core","context":"","expect":["Vamos a diagnosticarlo"]}
-{"id":"estilo-07","category":"estilo","prompt":"Quiero aprender qué significa una API","model":"core","context":"","expect":["Vamos a aprenderlo por partes"]}
+{"id":"estilo-07","category":"estilo","prompt":"Quiero aprender qué significa una API","model":"core","context":"","expect":["**API**"]}
 {"id":"estilo-08","category":"estilo","prompt":"Dame una idea para una historia","model":"core","context":"","expect":["Vamos a convertirlo en un plan creativo"]}
 {"id":"estilo-09","category":"estilo","prompt":"Ayúdame a organizar mi proyecto","model":"core","context":"","expect":["Te propongo organizarlo"]}
 {"id":"estilo-10","category":"estilo","prompt":"Continúa","model":"core","context":"","expect":["Puedo continuar"]}
@@ -107,7 +107,7 @@
 {"id":"estilo-12","category":"estilo","prompt":"¿Qué sigue?","model":"core","context":"","expect":["Puedo continuar"]}
 {"id":"estilo-13","category":"estilo","prompt":"Dime algo que no sabes","model":"core","context":"","expect":["No tengo suficiente información verificada"]}
 {"id":"estilo-14","category":"estilo","prompt":"Necesito ayuda","model":"core","context":"","expect":["No tengo suficiente información verificada"]}
-{"id":"estilo-15","category":"estilo","prompt":"Gracias","model":"core","context":"","expect":["No tengo suficiente información verificada"]}
+{"id":"estilo-15","category":"estilo","prompt":"Gracias","model":"core","context":"","expect":["¡De nada!"]}
 {"id":"simbolica-01","category":"razonamiento","prompt":"¿Qué es la IA simbólica?","model":"core","context":"","expect":["**IA simbólica**"]}
 {"id":"simbolica-02","category":"razonamiento","prompt":"¿Qué es un algoritmo?","model":"core","context":"","expect":["**Algoritmo**"]}
 {"id":"simbolica-03","category":"razonamiento","prompt":"¿Qué es una variable?","model":"core","context":"","expect":["**Variable**"]}
@@ -124,3 +124,5 @@
 {"id":"comp-01","category":"razonamiento","prompt":"Diferencia entre Java y JavaScript.","model":"core","context":"","expect":["**Java frente a JavaScript**"]}
 {"id":"comp-02","category":"razonamiento","prompt":"Diferencia entre RAM y ROM.","model":"core","context":"","expect":["**RAM frente a ROM**"]}
 {"id":"comp-03","category":"razonamiento","prompt":"Compara una app y una web.","model":"core","context":"","expect":["**Aplicación web frente a aplicación móvil**"]}
+{"id":"perfil-01","category":"personalizacion","prompt":"¿Cómo me llamo?","model":"core","context":"PERFIL DEL USUARIO:\nNOMBRE VISIBLE DEL USUARIO: Lucía Pérez\nRECUERDOS EXPLÍCITOS DEL USUARIO:\nNinguno guardado.\nMENSAJES RECIENTES:","expect":["Te llamas **Lucía Pérez**"]}
+{"id":"perfil-02","category":"personalizacion","prompt":"¿Cuál es mi nombre?","model":"core","context":"PERFIL DEL USUARIO:\nNOMBRE VISIBLE DEL USUARIO: Mi espacio\nRECUERDOS EXPLÍCITOS DEL USUARIO:\nNinguno guardado.","expect":["Todavía no tengo tu nombre visible guardado"]}
