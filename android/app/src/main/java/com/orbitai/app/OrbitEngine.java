@@ -115,7 +115,7 @@ public final class OrbitEngine {
   Matcher m=MATH_QUERY.matcher(input.trim());
   if(!m.matches())return null;
   String expression=m.group(1).replace(',','.');
-  if(!expression.matches(".*[0-9].*"))return null;
+  if(!expression.matches(".*[0-9].*")&&!expression.matches("(?i)(pi|e)"))return null;
   try{
    MathParser parser=new MathParser(expression);
    double value=parser.parse();
@@ -123,7 +123,7 @@ public final class OrbitEngine {
    DecimalFormatSymbols symbols=DecimalFormatSymbols.getInstance(new Locale("es","ES"));
    DecimalFormat format=new DecimalFormat("#,##0.########",symbols);
    return format.format(value);
-  }catch(ArithmeticException ex){return "La operación no está definida en los números reales (por ejemplo, división entre cero o raíz negativa).";}catch(Exception ignored){return null;}
+  }catch(ArithmeticException ex){return "DIV_ZERO".equals(ex.getMessage())?"No se puede dividir entre cero.":"La operación no está definida en los números reales (por ejemplo, una raíz negativa).";}catch(Exception ignored){return null;}
  }
  private static String normalize(String s){
   String n=s.toLowerCase(Locale.ROOT).trim();
@@ -157,7 +157,7 @@ public final class OrbitEngine {
   MathParser(String s){this.s=s;}
   double parse(){double v=expression();skip();if(pos!=s.length())throw new IllegalArgumentException();return v;}
   double expression(){double v=term();while(true){skip();if(take('+'))v+=term();else if(take('-'))v-=term();else return v;}}
-  double term(){double v=unary();while(true){skip();if(take('*'))v*=unary();else if(take('/')){double d=unary();if(d==0)throw new ArithmeticException();v/=d;}else if(take('%')){double d=unary();if(d==0)throw new ArithmeticException();v%=d;}else return checked(v);}}
+  double term(){double v=unary();while(true){skip();if(take('*'))v*=unary();else if(take('/')){double d=unary();if(d==0)throw new ArithmeticException("DIV_ZERO");v/=d;}else if(take('%')){double d=unary();if(d==0)throw new ArithmeticException("DIV_ZERO");v%=d;}else return checked(v);}}
   double unary(){skip();if(take('+'))return unary();if(take('-'))return -unary();return power();}
   double power(){double base=primary();skip();if(take('^'))return checked(Math.pow(base,unary()));return base;}
   double primary(){
