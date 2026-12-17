@@ -25,6 +25,7 @@ $("#sendBtn").addEventListener("click",send);$("#promptInput").addEventListener(
 renderModelChoices();renderRecent();setInterval(()=>{if($("#systemView").classList.contains("active-view"))updateResources();},3000);window.addEventListener("load",()=>setTimeout(()=>{$("#splash").classList.add("done");$("#app").classList.add("ready");},850));
 /* Orbit 1.0.4 profile, voice dictation and TTS */
 let orbitProfile=JSON.parse(localStorage.getItem("orbit_profile")||'{"name":"Mi espacio","avatar":"O"}');
+window.OrbitProfile=orbitProfile;
 function orbitRenderProfile(){["topAvatar","sideAvatar"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=orbitProfile.avatar||"O";});const n=orbitProfile.name||"Mi espacio";if($("#topUserName"))$("#topUserName").textContent=n;if($("#sideUserName"))$("#sideUserName").textContent=n;if($("#accountStatus"))$("#accountStatus").textContent="Perfil en este dispositivo";}
 function orbitOpenProfile(){if(!$("#accountModal"))return;$("#displayName").value=orbitProfile.name||"";$$("[data-avatar]").forEach(b=>b.classList.toggle("chosen",b.dataset.avatar===(orbitProfile.avatar||"O")));$("#accountModal").classList.remove("hidden");}
 function orbitSpeak(text){if(window.OrbitEngine&&window.OrbitEngine.speak){window.OrbitEngine.speak(text);}else if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="es";speechSynthesis.speak(u);}else toast("Lectura en voz alta no disponible.");}
@@ -41,7 +42,7 @@ $("#settingsBtn")?.addEventListener("click",orbitOpenProfile);
 $("#closeAccount")?.addEventListener("click",()=>$("#accountModal").classList.add("hidden"));
 $("#accountModal")?.addEventListener("click",e=>{if(e.target.id==="accountModal")$("#accountModal").classList.add("hidden");});
 $$("[data-avatar]").forEach(b=>b.addEventListener("click",()=>{$$("[data-avatar]").forEach(x=>x.classList.remove("chosen"));b.classList.add("chosen");orbitProfile.avatar=b.dataset.avatar;}));
-$("#saveProfile")?.addEventListener("click",()=>{orbitProfile.name=$("#displayName").value.trim()||"Mi espacio";localStorage.setItem("orbit_profile",JSON.stringify(orbitProfile));orbitRenderProfile();$("#accountModal").classList.add("hidden");toast("Perfil guardado en este dispositivo.");});
+$("#saveProfile")?.addEventListener("click",()=>{orbitProfile.name=$("#displayName").value.replace(/[\\r\\n]/g," ").trim().slice(0,28)||"Mi espacio";localStorage.setItem("orbit_profile",JSON.stringify(orbitProfile));const saved=window.OrbitAuth?.updateDisplayName?.(orbitProfile.name);orbitRenderProfile();$("#accountModal").classList.add("hidden");toast(saved===false?"Perfil actualizado localmente; inicia sesión para sincronizarlo con la cuenta.":"Perfil guardado en esta cuenta.");});
 $("#googleSignIn")?.addEventListener("click",()=>toast("Google necesita configurar el cliente OAuth de Android antes de habilitar el acceso."));
 orbitRenderProfile();
 
@@ -128,6 +129,8 @@ send=function(){
   addMessage(memories.length?"Estos son los recuerdos que guardaste:\n• "+memories.join("\n• "):"Todavía no has guardado recuerdos. Puedes decir «Recuerda que…» para guardar uno.","assistant");return;
  }
  const context=[
+  "PERFIL DEL USUARIO:",
+  "NOMBRE VISIBLE DEL USUARIO: "+String(orbitProfile?.name||"").replace(/[\\r\\n]/g," ").trim(),
   "RECUERDOS EXPLÍCITOS DEL USUARIO:",
   memories.map((m,i)=>(i+1)+". "+orbitRedactSecrets(m)).join("\n")||"Ninguno guardado.",
   "MENSAJES RECIENTES:",
