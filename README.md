@@ -2,7 +2,7 @@
   <img src="android/app/src/main/assets/www/logo.svg" width="112" height="112" alt="Logo oficial de Orbit AI">
   <h1>Orbit AI</h1>
   <p><strong>Tu espacio inteligente para conversar, aprender, crear y organizar ideas.</strong></p>
-  <p>Aplicación Android + interfaz web · Motor local Java · Proyecto independiente</p>
+  <p>Aplicación Android + interfaz web · Motor cognitivo modular Java · Proyecto independiente</p>
 </div>
 
 ---
@@ -14,6 +14,12 @@
 La intención del proyecto es construir una experiencia propia, modular y ampliable. La interfaz está diseñada para que el usuario pueda iniciar conversaciones, consultar chats recientes, elegir un perfil de respuesta, utilizar voz y administrar información guardada en el dispositivo.
 
 > **Transparencia sobre la IA:** la versión actual incorpora un motor simbólico y determinista basado en reglas. No contiene todavía un modelo neuronal/LLM entrenado ni pesos de un modelo generativo. Los nombres Orbit Core, Orbit Nova, Orbit Logic y Orbit Code identifican perfiles del mismo motor; no son cuatro redes neuronales independientes.
+
+## Motor cognitivo modular v0.7
+
+Orbit incorpora un coordinador local que clasifica solicitudes y las deriva a 12 especialistas ligeros: matemáticas, programación, lógica, aprendizaje, planificación, creatividad, redacción, comparación, memoria/contexto, investigación, conversación y asistencia general. Estos especialistas son módulos deterministas de software, no 12 modelos neuronales independientes. El motor matemático admite operaciones aritméticas, potencias, módulo, constantes y funciones como `sqrt`, `abs`, `sin`, `cos`, `tan`, `log` y `ln`. El sistema informa de la especialidad seleccionada; ese porcentaje mide coincidencia de intención, no exactitud de la respuesta.
+
+**Límite importante:** este avance mejora el razonamiento local estructurado, pero no convierte por sí solo Orbit en un LLM generativo. Para respuestas abiertas de nivel avanzado hará falta integrar un modelo neuronal real (local con sus pesos o un servicio de inferencia), además de evaluar privacidad, memoria y consumo del teléfono.
 
 ## 2. Identidad visual y logo
 
