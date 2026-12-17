@@ -21,7 +21,7 @@ function addMessage(text,role,persist=true){$("#welcome").classList.add("hidden"
 function send(){const input=$("#promptInput"),text=input.value.trim();if(!text)return;if(!activeChat)startChat();addMessage(text,"user");input.value="";input.style.height="auto";const model=currentModel();const wait=document.createElement("div");wait.className="message";wait.id="thinking";wait.innerHTML='<div class="msg-avatar">✧</div><div class="bubble">Preparando respuesta…</div>';$("#messages").append(wait);setTimeout(()=>{wait.remove();const reply=window.OrbitEngine?window.OrbitEngine.generate(text,model.id):"Orbit Engine Local funciona dentro del APK de Android. Abre la aplicación instalada para usar el motor sin conexión.";addMessage(reply,"assistant");},550);}
 function renderMemories(){$("#memoryList").innerHTML=memories.map((m,i)=>`<div class="memory-item"><span>▤ &nbsp;${escapeHtml(m)}</span><button data-remove-memory="${i}" aria-label="Eliminar recuerdo">Eliminar</button></div>`).join("");$("#memoryEmpty").classList.toggle("hidden",memories.length>0);}
 function updateResources(){let usage=0;try{usage=new Blob(Object.values(localStorage)).size;}catch{}const kb=usage/1024;$("#storageValue").textContent=kb<1024?kb.toFixed(1)+" KB":(kb/1024).toFixed(2)+" MB";$("#storageDetail").textContent=kb.toFixed(1)+" KB utilizados (estimación)";$("#storageBar").style.width=Math.min(100,kb/50)+"%";if(performance.memory){const used=performance.memory.usedJSHeapSize/1048576,limit=performance.memory.jsHeapSizeLimit/1048576;$("#heapValue").textContent=used.toFixed(1)+" MB";$("#heapDetail").textContent=used.toFixed(1)+" MB usados de "+limit.toFixed(0)+" MB reportados";$("#heapBar").style.width=Math.min(100,used/limit*100)+"%";}else{$("#heapValue").textContent="No disponible";$("#heapDetail").textContent="Este navegador no expone el heap JS";$("#heapBar").style.width="0%";}}
-$("#sendBtn").addEventListener("click",send);$("#promptInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});$("#promptInput").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,150)+"px";});$("#modelChip").onclick=()=>$("#modelPopover").classList.toggle("hidden");$("#modelPopover").onclick=e=>{const b=e.target.closest("[data-model]");if(b)chooseModel(b.dataset.model);};$("#newChat").onclick=startChat;$("#recentChats").onclick=e=>{const b=e.target.closest("[data-chat]");if(b)loadChat(Number(b.dataset.chat));};$$(".nav-item").forEach(b=>b.onclick=()=>showView(b.dataset.view));$("#menuToggle").onclick=()=>$("#sidebar").classList.add("open");$("#closeSidebar").onclick=()=>$("#sidebar").classList.remove("open");$("#settingsBtn").onclick=()=>showView("settings");$("#themeBtn")?.addEventListener("click",()=>toast("Tema oscuro activo"));$("#addMemory").onclick=()=>{const value=prompt("¿Qué quieres que Orbit recuerde en este dispositivo?");if(value&&value.trim()){memories.push(value.trim());localStorage.setItem("orbit_memories",JSON.stringify(memories));renderMemories();toast("Recuerdo guardado");}};$("#memoryList").onclick=e=>{const b=e.target.closest("[data-remove-memory]");if(!b)return;memories.splice(Number(b.dataset.removeMemory),1);localStorage.setItem("orbit_memories",JSON.stringify(memories));renderMemories();};$("#chatArea").onclick=e=>{const b=e.target.closest("[data-prompt]");if(b){$("#promptInput").value=b.dataset.prompt;send();}};$$(".suggestion").forEach(b=>b.onclick=()=>{$("#promptInput").value=b.dataset.prompt;send();});
+$("#sendBtn").addEventListener("click",send);$("#promptInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});$("#promptInput").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,150)+"px";});$("#modelChip").onclick=()=>$("#modelPopover").classList.toggle("hidden");$("#modelPopover").onclick=e=>{const b=e.target.closest("[data-model]");if(b)chooseModel(b.dataset.model);};$("#newChat").onclick=startChat;$("#recentChats").onclick=e=>{const b=e.target.closest("[data-chat]");if(b)loadChat(Number(b.dataset.chat));};$$(".nav-item").forEach(b=>b.onclick=()=>showView(b.dataset.view));$("#menuToggle").onclick=()=>$("#sidebar").classList.add("open");$("#closeSidebar").onclick=()=>$("#sidebar").classList.remove("open");$("#settingsBtn").onclick=()=>showView("settings");$("#openLiveStudio")?.addEventListener("click",()=>{if(window.OrbitEngine&&typeof window.OrbitEngine.openLiveStudio==="function"){window.OrbitEngine.openLiveStudio();}else{toast("Orbit LIVE Studio requiere la aplicación Android.");}});$("#themeBtn")?.addEventListener("click",()=>toast("Tema oscuro activo"));$("#addMemory").onclick=()=>{const value=prompt("¿Qué quieres que Orbit recuerde en este dispositivo?");if(value&&value.trim()){memories.push(value.trim());localStorage.setItem("orbit_memories",JSON.stringify(memories));renderMemories();toast("Recuerdo guardado");}};$("#memoryList").onclick=e=>{const b=e.target.closest("[data-remove-memory]");if(!b)return;memories.splice(Number(b.dataset.removeMemory),1);localStorage.setItem("orbit_memories",JSON.stringify(memories));renderMemories();};$("#chatArea").onclick=e=>{const b=e.target.closest("[data-prompt]");if(b){$("#promptInput").value=b.dataset.prompt;send();}};$$(".suggestion").forEach(b=>b.onclick=()=>{$("#promptInput").value=b.dataset.prompt;send();});
 renderModelChoices();renderRecent();setInterval(()=>{if($("#systemView").classList.contains("active-view"))updateResources();},3000);window.addEventListener("load",()=>setTimeout(()=>{$("#splash").classList.add("done");$("#app").classList.add("ready");},850));
 /* Orbit 1.0.4 profile, voice dictation and TTS */
 let orbitProfile=JSON.parse(localStorage.getItem("orbit_profile")||'{"name":"Mi espacio","avatar":"O"}');
@@ -308,51 +308,106 @@ $("#testTts")?.addEventListener("click",()=>orbitReadText("Hola, soy Orbit. Esta
 if("speechSynthesis"in window)speechSynthesis.onvoiceschanged=()=>{if($("#settingsView")?.classList.contains("active-view"))loadTtsSettings();};
 
 /* Orbit AI — Imágenes, proyectos y servidores MCP (almacenamiento local). */
-function orbitReadList(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[];}catch{return [];}}
+function orbitReadList(key){
+ try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[];}
+ catch{return [];}
+}
 let orbitImages=orbitReadList("orbit_images_v1");
 let orbitProjects=orbitReadList("orbit_projects_v1");
 let orbitMcpServers=orbitReadList("orbit_mcp_servers_v1");
-function orbitPersist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){toast("No hay espacio suficiente en el almacenamiento del dispositivo.");return false;}}
-function orbitSafeWebUrl(raw){try{const u=new URL(String(raw||"").trim());return ["http:","https:"].includes(u.protocol)&&!u.username&&!u.password?u.href:null;}catch{return null;}}
+function orbitPersist(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value));return true;}
+ catch(error){toast("No hay espacio suficiente para guardar estos datos.");return false;}
+}
+function orbitSafeWebUrl(raw){
+ try{const url=new URL(String(raw||"").trim());return ["http:","https:"].includes(url.protocol)&&!url.username&&!url.password?url.href:null;}
+ catch{return null;}
+}
 function orbitRenderImages(){
  const grid=$("#orbitImageGrid"),empty=$("#orbitImagesEmpty");if(!grid)return;
- grid.innerHTML=orbitImages.map((item,i)=>'<article class="orbit-image-card"><img loading="lazy" src="'+escapeHtml(item.url)+'" alt="'+escapeHtml(item.title||"Imagen guardada")+'" onerror="this.parentNode.classList.add(&quot;image-error&quot;)"><div class="orbit-image-meta"><b>'+escapeHtml(item.title||"Imagen")+'</b><button type="button" data-remove-orbit-image="'+i+'">Eliminar</button></div><small class="image-error-label">No se pudo cargar esta imagen.</small></article>').join("");
+ grid.replaceChildren();
+ orbitImages.forEach((item,index)=>{
+  const card=document.createElement("article");card.className="orbit-image-card";
+  const img=document.createElement("img");img.loading="lazy";img.alt=item.title||"Imagen guardada";img.src=item.url;
+  img.addEventListener("error",()=>card.classList.add("image-error"),{once:true});
+  const meta=document.createElement("div");meta.className="orbit-image-meta";
+  const title=document.createElement("b");title.textContent=item.title||"Imagen";
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Eliminar";remove.dataset.removeOrbitImage=String(index);
+  const error=document.createElement("small");error.className="image-error-label";error.textContent="No se pudo cargar esta imagen.";
+  meta.append(title,remove);card.append(img,meta,error);grid.append(card);
+ });
  empty?.classList.toggle("hidden",orbitImages.length>0);
 }
 function orbitRenderProjects(){
  const list=$("#orbitProjectsList"),empty=$("#orbitProjectsEmpty");if(!list)return;
- list.innerHTML=orbitProjects.map((item,i)=>'<article class="orbit-project-card"><div class="orbit-project-icon">▣</div><h3>'+escapeHtml(item.name)+'</h3><p>'+escapeHtml(item.description||"Sin descripción")+'</p><small>Creado: '+escapeHtml(item.created||"")+'</small><button type="button" data-remove-orbit-project="'+i+'">Eliminar proyecto</button></article>').join("");
+ list.replaceChildren();
+ orbitProjects.forEach((item,index)=>{
+  const card=document.createElement("article");card.className="orbit-project-card";
+  const icon=document.createElement("div");icon.className="orbit-project-icon";icon.textContent="▣";
+  const title=document.createElement("h3");title.textContent=item.name||"Proyecto";
+  const description=document.createElement("p");description.textContent=item.description||"Sin descripción";
+  const date=document.createElement("small");date.textContent="Creado: "+(item.created||"");
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Eliminar proyecto";remove.dataset.removeOrbitProject=String(index);
+  card.append(icon,title,description,date,remove);list.append(card);
+ });
  empty?.classList.toggle("hidden",orbitProjects.length>0);
 }
 function orbitRenderMcp(){
  const list=$("#orbitMcpList"),empty=$("#orbitMcpEmpty");if(!list)return;
- list.innerHTML=orbitMcpServers.map((item,i)=>'<div class="memory-item orbit-mcp-item"><span><b>⌘ '+escapeHtml(item.name)+'</b><br><small>'+escapeHtml(item.url)+'</small><br><small class="mcp-pending">Guardado · conexión pendiente de integración</small></span><button type="button" data-remove-orbit-mcp="'+i+'">Eliminar</button></div>').join("");
+ list.replaceChildren();
+ orbitMcpServers.forEach((item,index)=>{
+  const row=document.createElement("div");row.className="memory-item orbit-mcp-item";
+  const details=document.createElement("span");
+  const title=document.createElement("b");title.textContent="⌘ "+(item.name||"Servidor MCP");
+  const url=document.createElement("small");url.textContent=item.url||"";
+  const status=document.createElement("small");status.className="mcp-pending";status.textContent="Guardado · conexión real aún no integrada";
+  details.append(title,document.createElement("br"),url,document.createElement("br"),status);
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Eliminar";remove.dataset.removeOrbitMcp=String(index);
+  row.append(details,remove);list.append(row);
+ });
  empty?.classList.toggle("hidden",orbitMcpServers.length>0);
 }
 function orbitAddImage(){
- const url=orbitSafeWebUrl(prompt("Pega el enlace directo de la imagen (https:// o http://):"));if(!url){toast("Introduce un enlace de imagen válido.");return;}
- const title=(prompt("Nombre para esta imagen:")||"Imagen guardada").trim().slice(0,80);
- orbitImages.unshift({url,title:title||"Imagen guardada",created:new Date().toLocaleDateString()});
- if(orbitPersist("orbit_images_v1",orbitImages)){orbitRenderImages();toast("Imagen añadida a tu colección.");}
+ const raw=prompt("Pega el enlace directo de la imagen (HTTPS o HTTP):");if(raw===null)return;
+ const url=orbitSafeWebUrl(raw);if(!url){toast("Introduce una dirección web válida.");return;}
+ const rawTitle=prompt("Nombre para esta imagen:");if(rawTitle===null)return;
+ const title=rawTitle.trim().slice(0,80)||"Imagen guardada";
+ orbitImages.unshift({url,title,created:new Date().toISOString()});
+ if(orbitPersist("orbit_images_v1",orbitImages)){orbitRenderImages();toast("Imagen guardada.");}
 }
 function orbitAddProject(){
- const name=(prompt("Nombre del proyecto:")||"").trim();if(!name)return;
- const description=(prompt("Descripción u objetivo del proyecto:")||"").trim().slice(0,1200);
- orbitProjects.unshift({name:name.slice(0,80),description,created:new Date().toLocaleDateString()});
+ const rawName=prompt("Nombre del proyecto:");if(rawName===null)return;
+ const name=rawName.trim().slice(0,80);if(!name){toast("Escribe un nombre para el proyecto.");return;}
+ const rawDescription=prompt("Descripción u objetivo (opcional):");if(rawDescription===null)return;
+ orbitProjects.unshift({name,description:rawDescription.trim().slice(0,1200),created:new Date().toLocaleDateString()});
  if(orbitPersist("orbit_projects_v1",orbitProjects)){orbitRenderProjects();toast("Proyecto creado.");}
 }
 function orbitAddMcp(){
- const name=(prompt("Nombre del servidor MCP:")||"").trim();if(!name)return;
- const url=orbitSafeWebUrl(prompt("URL HTTPS/HTTP del servidor MCP:"));
- if(!url){toast("La dirección del servidor no es válida.");return;}
- if(orbitMcpServers.some(x=>x.url===url)){toast("Ese servidor ya está guardado.");return;}
- orbitMcpServers.unshift({name:name.slice(0,80),url,created:new Date().toISOString()});
- if(orbitPersist("orbit_mcp_servers_v1",orbitMcpServers)){orbitRenderMcp();toast("Servidor MCP guardado. Aún no está conectado.");}
+ const rawName=prompt("Nombre del servidor MCP:");if(rawName===null)return;
+ const name=rawName.trim().slice(0,80);if(!name){toast("Escribe un nombre para el servidor.");return;}
+ const rawUrl=prompt("Dirección HTTPS/HTTP del servidor MCP:");if(rawUrl===null)return;
+ const url=orbitSafeWebUrl(rawUrl);if(!url){toast("La dirección del servidor no es válida.");return;}
+ if(orbitMcpServers.some(item=>item.url===url)){toast("Ese servidor ya está guardado.");return;}
+ orbitMcpServers.unshift({name,url,created:new Date().toISOString()});
+ if(orbitPersist("orbit_mcp_servers_v1",orbitMcpServers)){orbitRenderMcp();toast("Servidor guardado. La conexión MCP real aún requiere integración.");}
 }
 $("#addOrbitImage")?.addEventListener("click",orbitAddImage);
 $("#addOrbitProject")?.addEventListener("click",orbitAddProject);
 $("#addOrbitMcp")?.addEventListener("click",orbitAddMcp);
-$("#orbitImageGrid")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove-orbit-image]");if(!b)return;orbitImages.splice(Number(b.dataset.removeOrbitImage),1);if(orbitPersist("orbit_images_v1",orbitImages))orbitRenderImages();});
-$("#orbitProjectsList")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove-orbit-project]");if(!b)return;orbitProjects.splice(Number(b.dataset.removeOrbitProject),1);if(orbitPersist("orbit_projects_v1",orbitProjects))orbitRenderProjects();});
-$("#orbitMcpList")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove-orbit-mcp]");if(!b)return;orbitMcpServers.splice(Number(b.dataset.removeOrbitMcp),1);if(orbitPersist("orbit_mcp_servers_v1",orbitMcpServers))orbitRenderMcp();});
+$("#orbitImageGrid")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-remove-orbit-image]");if(!button)return;
+ const index=Number(button.dataset.removeOrbitImage);if(!Number.isInteger(index)||index<0||index>=orbitImages.length)return;
+ orbitImages.splice(index,1);if(orbitPersist("orbit_images_v1",orbitImages))orbitRenderImages();
+});
+$("#orbitProjectsList")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-remove-orbit-project]");if(!button)return;
+ const index=Number(button.dataset.removeOrbitProject);if(!Number.isInteger(index)||index<0||index>=orbitProjects.length)return;
+ orbitProjects.splice(index,1);if(orbitPersist("orbit_projects_v1",orbitProjects))orbitRenderProjects();
+});
+$("#orbitMcpList")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-remove-orbit-mcp]");if(!button)return;
+ const index=Number(button.dataset.removeOrbitMcp);if(!Number.isInteger(index)||index<0||index>=orbitMcpServers.length)return;
+ orbitMcpServers.splice(index,1);if(orbitPersist("orbit_mcp_servers_v1",orbitMcpServers))orbitRenderMcp();
+});
 orbitRenderImages();orbitRenderProjects();orbitRenderMcp();
+
