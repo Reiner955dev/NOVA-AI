@@ -12,6 +12,7 @@ on:
   push:
     branches:
       - 'release/**'
+      - 'feature/orbit-blue-green-mobile'
     paths:
       - 'android/**'
       - 'public/**'
