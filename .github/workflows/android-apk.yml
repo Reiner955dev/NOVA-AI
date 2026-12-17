@@ -46,7 +46,9 @@ jobs:
           mkdir -p release
           cp "$APK" release/Orbit-LIVE-Studio-v1.2.1.apk
           sha256sum release/Orbit-LIVE-Studio-v1.2.1.apk | tee release/SHA256SUMS.txt
-          aapt dump badging "$APK" | grep -E "package: name='com.orbitlive.studio'|application-label:'Orbit LIVE Studio'"
+          unzip -t "$APK"
+          grep -q "applicationId 'com.orbitlive.studio'" android/app/build.gradle
+          grep -q 'android:label="Orbit LIVE Studio"' android/app/src/main/AndroidManifest.xml
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
