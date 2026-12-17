@@ -1,0 +1,40 @@
+name: Orbit Engine Evaluations
+
+on:
+  push:
+    branches:
+      - release/v1.0.0
+    paths:
+      - "evals/**"
+      - "android/app/src/main/java/com/orbitai/app/OrbitEngine.java"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Ejecutar línea base
+        run: python evals/run.py
+      - name: Guardar informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbit-evaluation-report
+          path: |
+            evals/baseline-report.md
+            evals/baseline-report.json
+          if-no-files-found: warn
