@@ -87,7 +87,7 @@ public final class OrbitCognitiveEngine {
             case "research":
                 return "He activado el especialista de **investigación**.\n\nPuedo organizar una investigación y evaluar fuentes, pero no afirmaré que consulté información actual si no se ha ejecutado una búsqueda.\n\n**Consulta:** " + p;
             default:
-                return "Entiendo tu mensaje: **" + p + "**.\n\nQuiero evitar inventar una respuesta. Puedo ayudarte a aclarar el objetivo, separar los datos disponibles y elegir un siguiente paso verificable. Si necesitas información actual, hace falta consultar fuentes externas.";
+                return "Entiendo tu mensaje: **" + p + "**.\n\nNo tengo suficiente información verificada para responder con seguridad. Puedo ayudarte a aclarar el objetivo, separar los datos disponibles y elegir un siguiente paso verificable. Si necesitas información actual, hace falta consultar fuentes externas.";
         }
     }
 
@@ -95,6 +95,7 @@ public final class OrbitCognitiveEngine {
         if (cue.contains(" ")) return text.contains(cue);
         return Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(cue) + "(?![\\p{L}\\p{N}])").matcher(text).find();
     }
+    private static String normalize(String value) {
         String s = value == null ? "" : value.toLowerCase(Locale.ROOT);
         return s.replace('á','a').replace('é','e').replace('í','i')
                 .replace('ó','o').replace('ú','u').replace('ü','u');
