@@ -37,7 +37,7 @@ window.OrbitVoice={
 function orbitStartVoice(){if(window.OrbitEngine&&window.OrbitEngine.startListening){window.OrbitEngine.startListening();}else toast("El dictado por voz está disponible en la aplicación Android.");}
 $("#micBtn")?.addEventListener("click",orbitStartVoice);
 $("#accountBtn")?.addEventListener("click",orbitOpenProfile);
-$("#settingsBtn")?.addEventListener("click",orbitOpenProfile);
+/* Ajustes abre la vista de configuración; el perfil se abre desde #accountBtn. */
 $("#closeAccount")?.addEventListener("click",()=>$("#accountModal").classList.add("hidden"));
 $("#accountModal")?.addEventListener("click",e=>{if(e.target.id==="accountModal")$("#accountModal").classList.add("hidden");});
 $$("[data-avatar]").forEach(b=>b.addEventListener("click",()=>{$$("[data-avatar]").forEach(x=>x.classList.remove("chosen"));b.classList.add("chosen");orbitProfile.avatar=b.dataset.avatar;}));
@@ -176,7 +176,7 @@ send=function(){
  orbitBaseSend();
  if($("#thinking"))orbitSetBusy(true);
 };
-$("#sendBtn")?.addEventListener("click",()=>{if(window.orbitBusy)send();});
+/* El control de detener se gestiona en fase capture para evitar cancelar una petición recién iniciada. */
 $("#sendBtn")?.addEventListener("click",event=>{if(window.orbitBusy){event.stopImmediatePropagation();send();}},true);
 if($("#messages")){
  new MutationObserver(()=>{
