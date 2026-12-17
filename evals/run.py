@@ -37,7 +37,7 @@ def main():
         td = pathlib.Path(td)
         harness = td / "OrbitEvalHarness.java"
         harness.write_text(HARNESS, encoding="utf-8")
-        compile_cmd = ["javac", "-encoding", "UTF-8", "-d", str(td), str(ENGINE), str(harness)]
+        compile_cmd = ["javac", "-encoding", "UTF-8", "-d", str(td), str(ENGINE), str(ENGINE.with_name("OrbitReasoner.java")), str(harness)]
         started = time.perf_counter()
         compiled = subprocess.run(compile_cmd, text=True, capture_output=True)
         if compiled.returncode:

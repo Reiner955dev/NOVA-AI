@@ -89,6 +89,7 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.1.0
@@ -97,11 +98,11 @@ jobs:
           body: |
             ## Orbit AI 1.1.0 — diseño móvil, evaluación del motor y actualización inteligente
 
-            Esta compilación ejecuta la batería de 110 evaluaciones del motor local, valida los scripts web y Android, construye el APK y adjunta el informe de evaluación como artefacto de Actions.
+            Esta compilación ejecuta la batería de 126 evaluaciones del motor local, valida los scripts web y Android, construye el APK y adjunta el informe de evaluación como artefacto de Actions.
 
             ### Validaciones
             - Sintaxis JavaScript y JSON de la interfaz.
-            - Compilación de OrbitEngine y ejecución de 110 casos de regresión.
+            - Compilación de OrbitEngine y ejecución de 126 casos de regresión.
             - Compilación del APK Android.
             - Verificación de existencia del APK y suma SHA-256.
 
