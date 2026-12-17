@@ -314,3 +314,42 @@ body{padding:0!important;overscroll-behavior:none;overflow-x:hidden}
  .composer-wrap{width:calc(100% - 14px)}
  .topbar{padding-left:9px;padding-right:9px}
 }
+
+/* Nuevas áreas Orbit: colección de imágenes, proyectos y catálogo MCP. */
+.orbit-image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.orbit-image-card,.orbit-project-card{min-width:0;border:1px solid var(--line);border-radius:12px;background:#171b27;overflow:hidden}
+.orbit-image-card img{display:block;width:100%;height:145px;object-fit:cover;background:#20232d}
+.orbit-image-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px}
+.orbit-image-meta b{font-size:11px;overflow-wrap:anywhere}
+.orbit-image-meta button,.orbit-project-card button{border:0;background:transparent;color:#b7a9ff;font-size:11px;flex-shrink:0}
+.image-error-label{display:none;padding:0 10px 10px;color:#f0a6a6;font-size:10px}
+.orbit-image-card.image-error .image-error-label{display:block}
+.orbit-project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.orbit-project-card{padding:16px}
+.orbit-project-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#29263d;color:#c3b5ff}
+.orbit-project-card h3{margin:12px 0 6px;font-size:14px;overflow-wrap:anywhere}
+.orbit-project-card p{min-height:38px;margin:0 0 10px;color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.orbit-project-card small{display:block;color:#858da0;font-size:10px;margin-bottom:12px}
+.orbit-project-card button{padding:0}
+.orbit-mcp-item .mcp-pending{color:#d3b77c}
+.sidebar{overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:760px){
+ .page-view{padding:22px 14px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .page-heading{margin-bottom:18px}
+ .page-heading h1{font-size:29px;line-height:1.12;overflow-wrap:anywhere}
+ .panel{width:100%;padding:14px}
+ .panel-head{gap:10px;flex-wrap:wrap}
+ .panel-head>div{min-width:0;flex:1 1 150px}
+ .panel-head .outline-btn{max-width:100%;white-space:normal}
+ .setting-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .settings-select{max-width:100%}
+ .orbit-image-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .orbit-image-card img{height:125px}
+ .orbit-project-grid{grid-template-columns:1fr}
+ .sidebar{padding-bottom:18px}
+}
+@media(max-width:360px){
+ .page-view{padding-left:11px;padding-right:11px}
+ .orbit-image-card img{height:105px}
+ .setting-two{grid-template-columns:1fr}
+}
