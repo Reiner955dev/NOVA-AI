@@ -126,3 +126,14 @@
 {"id":"comp-03","category":"razonamiento","prompt":"Compara una app y una web.","model":"core","context":"","expect":["**Aplicación web frente a aplicación móvil**"]}
 {"id":"perfil-01","category":"personalizacion","prompt":"¿Cómo me llamo?","model":"core","context":"PERFIL DEL USUARIO:\nNOMBRE VISIBLE DEL USUARIO: Lucía Pérez\nRECUERDOS EXPLÍCITOS DEL USUARIO:\nNinguno guardado.\nMENSAJES RECIENTES:","expect":["Te llamas **Lucía Pérez**"]}
 {"id":"perfil-02","category":"personalizacion","prompt":"¿Cuál es mi nombre?","model":"core","context":"PERFIL DEL USUARIO:\nNOMBRE VISIBLE DEL USUARIO: Mi espacio\nRECUERDOS EXPLÍCITOS DEL USUARIO:\nNinguno guardado.","expect":["Todavía no tengo tu nombre visible guardado"]}
+{"id":"math-advanced-01","category":"matematicas_avanzadas","prompt":"Calcula 2^10","expect":["1.024"],"model":"core","context":""}
+{"id":"math-advanced-02","category":"matematicas_avanzadas","prompt":"Calcula sqrt(81)","expect":["9"],"model":"core","context":""}
+{"id":"math-advanced-03","category":"matematicas_avanzadas","prompt":"Evalúa abs(-42)","expect":["42"],"model":"core","context":""}
+{"id":"math-advanced-04","category":"matematicas_avanzadas","prompt":"Calcula 17 % 5","expect":["2"],"model":"core","context":""}
+{"id":"math-advanced-05","category":"matematicas_avanzadas","prompt":"Calcula 2^3^2","expect":["512"],"model":"core","context":""}
+{"id":"math-advanced-06","category":"matematicas_avanzadas","prompt":"Calcula sin(0)","expect":["0"],"model":"core","context":""}
+{"id":"math-advanced-07","category":"matematicas_avanzadas","prompt":"Calcula log(100)","expect":["2"],"model":"core","context":""}
+{"id":"math-advanced-08","category":"matematicas_avanzadas","prompt":"Calcula pi","expect":["No tengo suficiente información verificada"],"model":"core","context":""}
+{"id":"routing-01","category":"enrutamiento","prompt":"Quiero diseñar una historia de ciencia ficción.","expect":["creatividad"],"model":"core","context":""}
+{"id":"routing-02","category":"enrutamiento","prompt":"Ayúdame a depurar un error de Java.","expect":["programación"],"model":"core","context":""}
+{"id":"routing-03","category":"enrutamiento","prompt":"Organiza las tareas de mi proyecto.","expect":["planificación"],"model":"core","context":""}
