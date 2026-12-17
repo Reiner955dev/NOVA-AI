@@ -12,7 +12,7 @@ function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show")
 function currentModel(){return MODELS.find(m=>m.id===selected)||MODELS[0]}
 function renderModelChoices(){const pop=$("#modelPopover");pop.innerHTML=MODELS.map(m=>`<button class="model-option" data-model="${m.id}">${m.icon} &nbsp;${m.name}<small>${m.role}</small></button>`).join("");$("#modelGrid").innerHTML=MODELS.map(m=>`<article class="model-card"><div class="model-card-top"><div class="model-icon">${m.icon}</div><div><h3>${m.name}</h3><p style="margin:4px 0 0">${m.role}</p></div><span class="tag">${m.id==="vision"?"PRÓXIMAMENTE":"CONCEPTO"}</span></div><p>${m.desc}</p><button class="outline-btn" data-use-model="${m.id}">Usar modelo</button></article>`).join("");}
 function chooseModel(id){selected=id;$("#selectedModel").textContent=currentModel().name;$("#modelPopover").classList.add("hidden");}
-function showView(name){$$(".view").forEach(v=>v.classList.remove("active-view"));$("#"+name+"View").classList.add("active-view");$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#viewName").textContent={chat:"Chat",models:"Modelos IA",memory:"Memoria",system:"Sistema y RAM"}[name];$("#sidebar").classList.remove("open");if(name==="memory")renderMemories();if(name==="system")updateResources();if(name==="images")orbitRenderImages();if(name==="projects")orbitRenderProjects();if(name==="plugins")orbitRenderMcp();}
+function showView(name){$$(".view").forEach(v=>v.classList.remove("active-view"));$("#"+name+"View").classList.add("active-view");$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#viewName").textContent={chat:"Chat",models:"Modelos IA",memory:"Memoria",system:"Sistema y RAM"}[name];$("#sidebar").classList.remove("open");if(name==="memory")renderMemories();if(name==="system")updateResources();if(name==="library")renderLibrary();if(name==="images")orbitRenderImages();if(name==="projects")orbitRenderProjects();if(name==="plugins")orbitRenderMcp();}
 function renderRecent(){$("#recentChats").innerHTML=chats.slice().reverse().slice(0,8).map(c=>`<button class="recent-chat" data-chat="${c.id}">${escapeHtml(c.title)}</button>`).join("");}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function startChat(){activeChat={id:Date.now(),title:"Nuevo chat",model:selected,messages:[]};chats.push(activeChat);save();$("#messages").innerHTML="";$("#welcome").classList.remove("hidden");renderRecent();showView("chat");}
@@ -237,3 +237,23 @@ $("#orbitImageGrid")?.addEventListener("click",e=>{const b=e.target.closest("[da
 $("#orbitProjectsList")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove-orbit-project]");if(!b)return;orbitProjects.splice(Number(b.dataset.removeOrbitProject),1);if(orbitPersist("orbit_projects_v1",orbitProjects))orbitRenderProjects();});
 $("#orbitMcpList")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove-orbit-mcp]");if(!b)return;orbitMcpServers.splice(Number(b.dataset.removeOrbitMcp),1);if(orbitPersist("orbit_mcp_servers_v1",orbitMcpServers))orbitRenderMcp();});
 orbitRenderImages();orbitRenderProjects();orbitRenderMcp();
+
+/* Biblioteca de notas de Orbit AI para la versión web. */
+let orbitLibrary=orbitReadList("orbit_library");
+function renderLibrary(){
+ const list=$("#libraryList"),empty=$("#libraryEmpty");if(!list)return;
+ list.innerHTML=orbitLibrary.map((item,i)=>'<div class="memory-item"><span><b>'+escapeHtml(item.title)+'</b><br><small>'+escapeHtml(item.text.slice(0,180))+'</small></span><button type="button" data-remove-orbit-note="'+i+'">Eliminar</button></div>').join("");
+ empty?.classList.toggle("hidden",orbitLibrary.length>0);
+}
+$("#addLibraryItem")?.addEventListener("click",()=>{
+ const title=(prompt("Título de la nota:")||"").trim();if(!title)return;
+ const body=(prompt("Texto que quieres guardar:")||"").trim();if(!body)return;
+ orbitLibrary.unshift({title:title.slice(0,80),text:body.slice(0,6000)});
+ if(orbitPersist("orbit_library",orbitLibrary)){renderLibrary();toast("Nota guardada en tu biblioteca.");}
+});
+$("#libraryList")?.addEventListener("click",e=>{
+ const b=e.target.closest("[data-remove-orbit-note]");if(!b)return;
+ orbitLibrary.splice(Number(b.dataset.removeOrbitNote),1);
+ if(orbitPersist("orbit_library",orbitLibrary))renderLibrary();
+});
+renderLibrary();
