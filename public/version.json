@@ -2,8 +2,10 @@
   "version": "1.2.0",
   "notes": [
     "Primera base nativa de Orbit LIVE Studio con vista previa real de cámara mediante CameraX",
-    "Nueva entrada Orbit LIVE Studio en la navegación Android",
-    "Motor de escenas inicial y panel de fuentes; la emisión RTMP aún no está implementada"
+    "Interfaz adaptable a móvil y modo horizontal de escritorio",
+    "Medidor local de nivel de micrófono mediante AudioRecord",
+    "La captura de micrófono solo mide nivel; no se mezcla ni transmite",
+    "La emisión RTMP, escenas de producción y fuentes multimedia siguen pendientes"
   ],
   "force": false
 }
