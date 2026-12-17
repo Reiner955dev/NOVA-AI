@@ -3,6 +3,8 @@ package com.orbitai.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.pm.PackageManager;
+import android.content.Intent;
+import android.net.Uri;
 import android.graphics.Color;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
@@ -11,6 +13,9 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.VideoView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -34,6 +39,11 @@ import java.util.concurrent.ExecutionException;
 public class LiveStudioActivity extends Activity {
  private static final int CAMERA_REQUEST=8102, MIC_REQUEST=8103;
  private PreviewView previewView;
+ private FrameLayout previewContainer;
+ private ImageView imageSource;
+ private VideoView videoSource;
+ private TextView sourceStatus;
+ private static final int MEDIA_REQUEST=8104;
  private TextView cameraStatus,micStatus,sceneCount;
  private ProgressBar micMeter;
  private LinearLayout sceneList;
@@ -82,8 +92,14 @@ public class LiveStudioActivity extends Activity {
 
   LinearLayout center=column();center.setPadding(dp(7),dp(5),dp(7),dp(5));
   center.addView(text("VISTA PREVIA · CÁMARA LOCAL",12,Color.LTGRAY));
+  previewContainer=new FrameLayout(this);previewContainer.setBackgroundColor(Color.BLACK);
   previewView=new PreviewView(this);previewView.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);previewView.setBackgroundColor(Color.BLACK);
-  LinearLayout.LayoutParams cameraParams=new LinearLayout.LayoutParams(-1,0,1);cameraParams.setMargins(0,dp(6),0,dp(6));center.addView(previewView,cameraParams);
+  previewContainer.addView(previewView,new FrameLayout.LayoutParams(-1,-1));
+  imageSource=new ImageView(this);imageSource.setScaleType(ImageView.ScaleType.FIT_CENTER);imageSource.setBackgroundColor(Color.TRANSPARENT);imageSource.setVisibility(View.GONE);
+  previewContainer.addView(imageSource,new FrameLayout.LayoutParams(-1,-1));
+  videoSource=new VideoView(this);videoSource.setVisibility(View.GONE);
+  previewContainer.addView(videoSource,new FrameLayout.LayoutParams(-1,-1));
+  LinearLayout.LayoutParams cameraParams=new LinearLayout.LayoutParams(-1,0,1);cameraParams.setMargins(0,dp(6),0,dp(6));center.addView(previewContainer,cameraParams);
   cameraStatus=text("Preparando cámara…",11,Color.rgb(255,190,80));center.addView(cameraStatus);
   LinearLayout cameraActions=row();
   cameraButton=button("Detener cámara");cameraButton.setOnClickListener(v->toggleCamera());
@@ -93,6 +109,9 @@ public class LiveStudioActivity extends Activity {
 
   LinearLayout tools=column();tools.setPadding(dp(9),dp(9),dp(9),dp(9));tools.setBackgroundColor(Color.rgb(22,27,38));
   tools.addView(text("FUENTES",12,Color.LTGRAY));tools.addView(text("Cámara del dispositivo · vista previa",12,Color.WHITE));
+  Button addMedia=button("Añadir imagen o vídeo");addMedia.setOnClickListener(v->openMediaPicker());tools.addView(addMedia);
+  Button clearMedia=button("Quitar fuente multimedia");clearMedia.setOnClickListener(v->clearMediaSource());tools.addView(clearMedia);
+  sourceStatus=text("Sin fuente multimedia añadida",10,Color.GRAY);tools.addView(sourceStatus);
   tools.addView(text("MEZCLADOR · ENTRADA LOCAL",12,Color.LTGRAY));
   micStatus=text("Micrófono detenido",11,Color.LTGRAY);tools.addView(micStatus);
   micMeter=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);micMeter.setMax(100);micMeter.setProgress(0);tools.addView(micMeter,new LinearLayout.LayoutParams(-1,dp(10)));
@@ -113,6 +132,41 @@ public class LiveStudioActivity extends Activity {
    item.setPadding(dp(7),dp(8),dp(7),dp(8));item.setOnClickListener(v->Toast.makeText(this,"Seleccionada: "+scenes.get(index),Toast.LENGTH_SHORT).show());
    sceneList.addView(item,new LinearLayout.LayoutParams(sceneList.getOrientation()==LinearLayout.HORIZONTAL?-2:-1,sceneList.getOrientation()==LinearLayout.HORIZONTAL?-1:-2));
   }
+ }
+ private void openMediaPicker(){
+  Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+  intent.addCategory(Intent.CATEGORY_OPENABLE);
+  intent.setType("*/*");
+  intent.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/*","video/*"});
+  intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+  try{startActivityForResult(intent,MEDIA_REQUEST);}catch(Exception e){Toast.makeText(this,"No se pudo abrir el selector de archivos.",Toast.LENGTH_LONG).show();}
+ }
+ private void clearMediaSource(){
+  if(videoSource!=null){videoSource.stopPlayback();videoSource.setVisibility(View.GONE);}
+  if(imageSource!=null){imageSource.setImageDrawable(null);imageSource.setVisibility(View.GONE);}
+  if(sourceStatus!=null)sourceStatus.setText("Sin fuente multimedia añadida");
+ }
+ @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+  super.onActivityResult(requestCode,resultCode,data);
+  if(requestCode!=MEDIA_REQUEST||resultCode!=RESULT_OK||data==null||data.getData()==null)return;
+  Uri uri=data.getData();
+  try{
+   if((data.getFlags()&Intent.FLAG_GRANT_READ_URI_PERMISSION)!=0){
+    try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}
+   }
+   String type=getContentResolver().getType(uri);
+   if(type==null)throw new IllegalArgumentException("Tipo de archivo desconocido");
+   if(type.startsWith("image/")){
+    if(videoSource!=null){videoSource.stopPlayback();videoSource.setVisibility(View.GONE);}
+    imageSource.setImageURI(uri);imageSource.setVisibility(View.VISIBLE);
+    sourceStatus.setText("Imagen cargada · superposición local");
+   }else if(type.startsWith("video/")){
+    imageSource.setImageDrawable(null);imageSource.setVisibility(View.GONE);
+    videoSource.setVisibility(View.VISIBLE);videoSource.setVideoURI(uri);
+    videoSource.setOnPreparedListener(mp->{mp.setLooping(true);videoSource.start();});
+    sourceStatus.setText("Vídeo cargado · reproducción local");
+   }else throw new IllegalArgumentException("Formato no compatible");
+  }catch(Exception e){clearMediaSource();Toast.makeText(this,"No se pudo cargar ese archivo multimedia.",Toast.LENGTH_LONG).show();}
  }
  private void toggleCamera(){
   if(cameraRunning){if(cameraProvider!=null)cameraProvider.unbindAll();cameraRunning=false;previewView.setVisibility(View.INVISIBLE);cameraButton.setText("Iniciar cámara");cameraStatus.setText("Cámara detenida");}
@@ -149,11 +203,12 @@ public class LiveStudioActivity extends Activity {
    audioRecord=new AudioRecord(MediaRecorder.AudioSource.MIC,rate,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(buffer*2,rate/2));
    if(audioRecord.getState()!=AudioRecord.STATE_INITIALIZED){audioRecord.release();audioRecord=null;micStatus.setText("No se pudo abrir el micrófono");return;}
    audioRecord.startRecording();micRunning=true;meterThreadRunning=true;micButton.setText("Detener monitor");micStatus.setText("Micrófono activo · medición local");
+   final AudioRecord recorder=audioRecord;
    meterThread=new Thread(()->{
     short[] samples=new short[1024];
-    while(meterThreadRunning&&audioRecord!=null){
+    while(meterThreadRunning){
      int read;
-     try{read=audioRecord.read(samples,0,samples.length);}catch(Exception e){break;}
+     try{read=recorder.read(samples,0,samples.length);}catch(Exception e){break;}
      if(read>0){
       double sum=0;for(int i=0;i<read;i++){double value=samples[i]/32768.0;sum+=value*value;}
       double rms=Math.sqrt(sum/read);int level=(int)Math.max(0,Math.min(100,20*Math.log10(Math.max(rms,0.00001))+100));
@@ -168,6 +223,7 @@ public class LiveStudioActivity extends Activity {
   if(audioRecord!=null){try{audioRecord.stop();}catch(Exception ignored){}try{audioRecord.release();}catch(Exception ignored){}audioRecord=null;}
   if(micMeter!=null)micMeter.setProgress(0);if(micButton!=null)micButton.setText("Iniciar monitor de micrófono");
   if(micStatus!=null)micStatus.setText("Micrófono detenido");
+  meterThread=null;
  }
  @Override public void onRequestPermissionsResult(int requestCode,@NonNull String[] permissions,@NonNull int[] results){
   super.onRequestPermissionsResult(requestCode,permissions,results);
@@ -177,6 +233,6 @@ public class LiveStudioActivity extends Activity {
   else if(requestCode==MIC_REQUEST)micStatus.setText("Permiso de micrófono denegado");
  }
  @Override protected void onDestroy(){
-  stopMicMeter();if(cameraProvider!=null)cameraProvider.unbindAll();super.onDestroy();
+  stopMicMeter();clearMediaSource();if(cameraProvider!=null)cameraProvider.unbindAll();super.onDestroy();
  }
 }
