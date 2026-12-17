@@ -147,9 +147,9 @@ send=function(){
 /* Orbit AI 1.1.0 — barra de estado, acciones de respuesta y actualizador */
 function orbitCleanForSpeech(text){return String(text||"").replace(/\u0060/g,"").replace(/[*_~#]/g,"").replace(/^[\s•▪●◦-]+/gm,"").replace(/\s+([,.;:!?])/g,"$1").replace(/\s+/g," ").trim();}
 function orbitReadText(text){const clean=orbitCleanForSpeech(text);if(!clean)return;if(window.OrbitEngine?.speak){window.OrbitEngine.speak(clean);return;}if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean);u.lang="es-ES";u.rate=Number(localStorage.getItem("orbit_tts_rate")||1);u.pitch=Number(localStorage.getItem("orbit_tts_pitch")||1);const name=localStorage.getItem("orbit_tts_voice");u.voice=speechSynthesis.getVoices().find(v=>v.name===name)||null;speechSynthesis.speak(u);}else toast("La lectura en voz alta no está disponible.");}
-const APP_VERSION="1.1.0";
+const APP_VERSION="1.1.3";
 const ORBIT_VERSION_URL="https://raw.githubusercontent.com/Reiner955dev/NOVA-AI/release/v1.0.0/public/version.json";
-const ORBIT_RELEASE_URL="https://github.com/Reiner955dev/NOVA-AI/releases/download/v1.1.0/Orbit-AI-v1.1.0.apk";
+const ORBIT_RELEASE_URL="https://github.com/Reiner955dev/NOVA-AI/releases/download/v1.1.3/Orbit-AI-v1.1.3.apk";
 const orbitIsAndroid=!!(window.OrbitEngine&&typeof window.OrbitEngine.openWebsite==="function");
 function orbitSetBusy(value){
  window.orbitBusy=!!value;
