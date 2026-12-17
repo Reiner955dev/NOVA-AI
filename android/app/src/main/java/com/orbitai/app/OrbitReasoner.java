@@ -80,7 +80,7 @@ public final class OrbitReasoner {
             return "**Aplicación web frente a aplicación móvil**\n\n- **Web:** suele usarse desde un navegador y distribuirse mediante un sitio.\n- **Móvil:** se instala en el dispositivo y puede integrar funciones nativas.\n\nHay soluciones híbridas.";
         if ((a.contains("java") && b.contains("javascript")) || (a.contains("javascript") && b.contains("java")))
             return "**Java frente a JavaScript**\n\nSon lenguajes distintos. Java suele compilarse a bytecode para la JVM; JavaScript se ejecuta habitualmente en navegadores y también en entornos como Node.js.";
-        return "**Comparación: " + a + " y " + b + "**\n\nPara compararlos hacen falta criterios comunes: propósito, entradas, resultados, ventajas, límites y casos de uso. No tengo datos fiables sobre ambos conceptos en mi catálogo, así que no voy a inventar sus diferencias.";
+        return null;
     }
 
     private static boolean containsAny(String text, String... values) {
