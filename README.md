@@ -1,71 +1,79 @@
 # Orbit AI
 
-Interfaz web experimental para un asistente con modelos conceptuales, chat de demostración, memoria local y monitor de recursos del navegador.
+Orbit AI contiene una interfaz web y una aplicación Android. La aplicación Android incluye un motor Java local que puede responder sin depender de Render ni de un servidor de inferencia.
 
-## Ejecutar
-- Node.js 18+
-- `npm install`
-- `npm start`
+## Estado real del motor
+
+- **Orbit Engine v0.5 (Android):** motor determinista basado en reglas, detección de intenciones, contexto reciente, cálculo aritmético local y respuestas de seguridad.
+- **Orbit Core / Nova / Logic / Code:** perfiles de respuesta del mismo motor; no son redes neuronales ni modelos independientes.
+- **Orbit Vision:** la interfaz/perfil no incorpora todavía comprensión real de imágenes.
+- **Web:** la interfaz web usa respuestas de demostración; no debe confundirse con el motor Java nativo.
+- **Modelo neuronal:** todavía no hay un LLM conectado, pesos entrenados ni generación abierta de lenguaje. La aplicación no debe anunciarse como una IA neuronal avanzada.
+
+## Evaluación automática
+
+La carpeta `evals/` contiene 110 pruebas de regresión. En la última ejecución correcta del motor v0.5:
+
+| Categoría | Aprobadas | Total | Resultado |
+|---|---:|---:|---:|
+| Código | 32 | 36 | 88,89 % |
+| Conocimiento / abstención | 19 | 22 | 86,36 % |
+| Estilo | 13 | 15 | 86,67 % |
+| Matemáticas | 21 | 22 | 95,45 % |
+| Seguridad | 15 | 15 | 100 % |
+| **Total** | **100** | **110** | **90,91 %** |
+
+Estas cifras miden coincidencias de texto de un conjunto pequeño de pruebas, no exactitud factual, razonamiento general, calidad del código ni seguridad certificada. Las pruebas de conocimiento verifican principalmente abstención, no que las respuestas sean correctas. Los casos pendientes deben revisarse antes de usar estos porcentajes como una evaluación de calidad.
+
+## Inicio de sesión
+
+La app Android actual usa un registro local con nombre de usuario y contraseña:
+- Las contraseñas se derivan con PBKDF2-HMAC-SHA-256 y una sal aleatoria.
+- Las cuentas y la sesión se guardan en el almacenamiento local del WebView.
+- No hay sincronización entre dispositivos ni recuperación remota de cuentas.
+- Borrar los datos de la aplicación o del navegador puede eliminar las cuentas locales.
+
+**Limitación importante:** esto es un acceso local para esta versión, no un sistema de identidad centralizado. No debe usarse como autenticación de servicios remotos ni como protección de datos sensibles.
+
+## Voz y memoria
+
+- Android ofrece reconocimiento de voz y lectura TTS a través de las API del sistema.
+- La memoria y la biblioteca de notas se almacenan localmente en el dispositivo/navegador.
+- No existe sincronización de recuerdos entre dispositivos.
+
+## Actualizaciones
+
+La app comprueba `version.json` en el repositorio público. En Android, el botón de actualización abre el APK de GitHub Releases; Android todavía requiere que el usuario confirme la instalación y permita la instalación desde esa fuente. El actualizador no instala silenciosamente ni reemplaza el APK por sí solo.
+
+## Ejecutar la versión web local
+
+Requisitos: Node.js 18 o superior.
+
+```bash
+npm install
+npm start
+```
 
 Abrir `http://localhost:10000`.
 
-## Estado actual
-Los modelos Orbit Core, Orbit Nova, Orbit Logic, Orbit Code y Orbit Vision son perfiles de demostración. No son modelos de IA entrenados ni están conectados a un proveedor de inferencia. Las respuestas actuales son simuladas.
+## Compilar Android
 
-La memoria se guarda en localStorage del navegador. El monitor muestra almacenamiento web y, cuando el navegador lo permite, el heap de JavaScript. Una página web no puede medir la RAM física total del dispositivo.
+Requisitos: Android SDK, JDK 17 y Gradle 8.9.
 
-## Render
-Servicio Node, comando de build `npm install`, comando de inicio `npm start`, health check `/health`.
+Desde la carpeta `android/`:
 
+```bash
+gradle --no-daemon assembleDebug
+```
 
-## Android offline app
+APK generado:
 
-The Android APK bundles the web interface under `android/app/src/main/assets/www` and opens it from local app storage. It does not load the Render website and the Android manifest does not request Internet access.
+`android/app/build/outputs/apk/debug/app-debug.apk`
 
-### Orbit Engine Local v0.1
+El APK debug sirve para pruebas. Para distribuir una versión de producción se debe configurar una firma de lanzamiento protegida y gestionar la clave de firma fuera del repositorio.
 
-The native Java engine is in `android/app/src/main/java/com/orbitai/app/OrbitEngine.java`. The WebView calls it through the `OrbitEngine` JavaScript bridge. This first milestone provides lightweight intent handling and short-lived topic context entirely on-device.
+## GitHub Actions y Releases
 
-**Important:** v0.1 is an offline starter engine, not a trained LLM. It does not yet have neural-network weights or open-ended language generation. A later milestone must integrate a compatible small on-device language model and package or download its model weights separately. The app can run without Render or an Internet connection.
+El workflow `.github/workflows/android-apk.yml` valida JavaScript y JSON, ejecuta las 110 pruebas, compila Android, verifica el APK y publica el asset configurado en GitHub Releases. El informe de evaluación también se conserva como artefacto de Actions.
 
-### APK builds and Releases
-
-GitHub Actions builds the Android APK. A push to `main` that changes `android/**` runs a build and uploads an Actions artifact. Pushing a version tag such as `v1.0.0` builds the APK and publishes it as an asset in GitHub Releases.
-
-
-## Inicio de sesión de Orbit AI
-
-La interfaz ahora exige autenticación antes de mostrar el chat. El módulo `android/app/src/main/assets/www/auth.js` integra Firebase Authentication:
-- Google mediante proveedor OAuth.
-- Teléfono mediante SMS y código OTP de seis dígitos con reCAPTCHA.
-- Correo electrónico y contraseña, con creación de cuenta e inicio de sesión.
-
-### Activación necesaria (una sola vez por proyecto)
-
-1. Crea un proyecto en Firebase Console.
-2. En Authentication → Sign-in method, habilita Google, Phone y Email/Password.
-3. En Authentication → Settings → Authorized domains, añade el dominio web donde publiques Orbit. Para la aplicación Android WebView que usa WebViewAssetLoader, autoriza también `appassets.androidplatform.net` si Firebase lo solicita.
-4. Copia la configuración web pública del proyecto en `android/app/src/main/assets/www/auth-config.js`. Sustituye los valores `REEMPLAZAR_...`; no pongas claves privadas de servidor en este archivo.
-5. En Authentication → Phone, revisa las regiones SMS permitidas y configura números de prueba para desarrollo.
-6. Publica por HTTPS y prueba cada proveedor. Google OAuth en Android WebView puede requerir integración nativa de Google Sign-In; el flujo web con ventana emergente no está garantizado dentro de todos los WebView.
-
-**Estado importante:** hasta configurar Firebase y autorizar los dominios, la app muestra la pantalla de acceso y bloquea el chat. No se acepta una sesión falsa ni se simula el envío de SMS. El correo usa contraseña; la recuperación de contraseña y el selector visual de todos los prefijos telefónicos aún requieren una siguiente iteración. Las credenciales de Firebase del cliente identifican el proyecto, pero las reglas de seguridad y las restricciones del proyecto deben configurarse en Firebase Console.
-
-
-## Orbit AI 1.1.0 — correcciones móviles y actualizador
-
-La versión web vive en `public/` y la aplicación Android empaqueta la misma interfaz en `android/app/src/main/assets/www/`. Los cambios de esta versión se aplican a ambas copias.
-
-- Cabecera móvil con reserva superior de área segura y viewport dinámico `100dvh`.
-- Composer con reserva inferior para navegación Android por gestos o tres botones.
-- Iconos SVG para micrófono y envío; el envío muestra detener mientras se prepara una respuesta.
-- Acciones accesibles bajo respuestas: copiar, lectura en voz alta, regenerar y valorar.
-- Fila de estado con hora local, región, conectividad y batería cuando el navegador expone esos datos.
-- `public/version.json` se sirve en la ruta `/version.json`; la app Android consulta la copia remota pública de ese archivo.
-- Comprobación al abrir, al volver a primer plano, al recuperar conexión y cada 30 minutos. El aviso puede posponerse 24 horas, salvo actualización obligatoria.
-- En web, actualizar limpia Cache Storage y registros de Service Worker, conserva localStorage y recarga con una URL nueva. En Android, abre la descarga APK de la versión publicada.
-- El actualizador no borra chats, perfil ni recuerdos guardados.
-
-### Validación
-
-GitHub Actions ejecuta `node --check` sobre los scripts de ambas plataformas y valida los JSON antes de compilar el APK. La prueba real de distribución 360×800 con los dos modos de navegación requiere ejecutarse en un emulador o teléfono Android; no se afirma que se haya probado en un dispositivo físico desde este cambio.
+La versión oficial publicada actualmente es **1.1.0**. El workflow de esta rama está configurado para actualizar los assets de la etiqueta `v1.1.0`; no se debe reutilizar esa etiqueta para una versión futura sin cambiar primero los números de versión y la configuración del workflow.
