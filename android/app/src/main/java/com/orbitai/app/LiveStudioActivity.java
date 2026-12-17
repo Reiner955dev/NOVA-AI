@@ -237,3 +237,5 @@ public class LiveStudioActivity extends ComponentActivity {
   stopMicMeter();clearMediaSource();if(cameraProvider!=null)cameraProvider.unbindAll();super.onDestroy();
  }
 }
+
+// Rebuild marker: standalone Orbit LIVE Studio workflow verification fixed.
