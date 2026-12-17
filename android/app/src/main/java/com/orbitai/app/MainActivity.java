@@ -102,7 +102,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
    getWindow().setNavigationBarContrastEnforced(false);
   }
   assetLoader=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
-  webView=new WebView(this);webView.setBackgroundColor(Color.rgb(11,13,18));WebSettings s=webView.getSettings();
+  webView=new WebView(this);webView.setBackgroundColor(Color.rgb(33,33,33));WebSettings s=webView.getSettings();
   s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setDatabaseEnabled(true);s.setLoadsImagesAutomatically(true);
   s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   webView.addJavascriptInterface(new OrbitBridge(),"OrbitEngine");webView.setWebViewClient(new LocalContentClient());webView.setWebChromeClient(new WebChromeClient());
