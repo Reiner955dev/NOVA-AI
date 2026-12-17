@@ -76,28 +76,28 @@ jobs:
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           mkdir -p release
-          cp "$APK" release/Orbit-AI-v1.1.2.apk
-          sha256sum release/Orbit-AI-v1.1.2.apk | tee release/SHA256SUMS.txt
+          cp "$APK" release/Orbit-AI-v1.1.3.apk
+          sha256sum release/Orbit-AI-v1.1.3.apk | tee release/SHA256SUMS.txt
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Orbit-AI-${{ github.run_number }}
           path: |
-            release/Orbit-AI-v1.1.2.apk
+            release/Orbit-AI-v1.1.3.apk
             release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/release/v1.0.0' || github.ref == 'refs/tags/v1.1.2'
+        if: github.ref == 'refs/heads/release/v1.1.3' || github.ref == 'refs/tags/v1.1.3'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.2
-          name: Orbit AI v1.1.2
+          tag_name: v1.1.3
+          name: Orbit AI v1.1.3
           target_commitish: ${{ github.sha }}
           body: |
-            ## Orbit AI 1.1.2 — navegación Android, identidad visual y documentación
+            ## Orbit AI 1.1.3 — adaptación móvil Android y corrección de teclado
 
             Esta compilación valida los scripts web y Android, ejecuta 126 casos de regresión del motor local, compila el APK debug y adjunta el informe de evaluación como artefacto de Actions. La versión también incorpora ajustes de navegación Android, el logo vectorial oficial en las interfaces y documentación ampliada.
 
@@ -120,5 +120,5 @@ jobs:
           overwrite_files: true
           fail_on_unmatched_files: true
           files: |
-            release/Orbit-AI-v1.1.2.apk
+            release/Orbit-AI-v1.1.3.apk
             release/SHA256SUMS.txt
