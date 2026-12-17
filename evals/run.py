@@ -66,13 +66,13 @@ def main():
         subset = [r for r in results if r["category"] == cat]
         categories[cat] = {"passed": sum(r["passed"] for r in subset), "total": len(subset),
                            "score": round(100 * sum(r["passed"] for r in subset) / len(subset), 2)}
-    report = {"engine": "Orbit Engine v0.4", "tests": len(results), "elapsed_seconds": round(elapsed, 3),
+    report = {"engine": "Orbit Engine v0.5", "tests": len(results), "elapsed_seconds": round(elapsed, 3),
               "categories": categories, "passed": sum(r["passed"] for r in results),
               "failed": sum(not r["passed"] for r in results), "results": results}
     out_json = pathlib.Path(__file__).with_name("baseline-report.json")
     out_md = pathlib.Path(__file__).with_name("baseline-report.md")
     out_json.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    lines = ["# Informe de línea base — Orbit Engine v0.4", "", f"- Pruebas: {len(results)}",
+    lines = ["# Informe de línea base — Orbit Engine v0.5", "", f"- Pruebas: {len(results)}",
              f"- Aprobadas: {report['passed']}", f"- Fallidas: {report['failed']}",
              f"- Tiempo total de compilación y ejecución: {elapsed:.3f} s", "", "| Categoría | Aprobadas | Total | Puntaje |",
              "|---|---:|---:|---:|"]

@@ -7,7 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Orbit Engine Local v0.3.
+ * Orbit Engine Local v0.5.
  * Motor offline basado en intenciones, contexto reciente y utilidades deterministas.
  * No se presenta como un modelo de lenguaje entrenado.
  */
@@ -15,7 +15,7 @@ public final class OrbitEngine {
  private static final int MAX_INPUT=4000;
  private static final int MAX_CONTEXT=12000;
  private static final Pattern MATH_QUERY=Pattern.compile(
-  "^(?:cu[aá]nto\\s+es\\s+|calcula\\s+|resuelve\\s+)?([0-9\\s().,+*/-]+)(?:\\s*[?¿])?$",
+  "^¿?\\s*(?:cu[aá]nto\\s+es\\s+|calcula\\s+|resuelve\\s+)?([0-9\\s().,+*/-]+)(?:\\s*[?¿])?$",
   Pattern.CASE_INSENSITIVE);
  private OrbitEngine(){}
  public static synchronized String generate(String prompt,String model){return generate(prompt,model,"");}
@@ -39,7 +39,7 @@ public final class OrbitEngine {
   String answer;
   if(isGreeting(n)){
    answer="¡Hola! Soy Orbit. Puedo ayudarte a estudiar, planificar proyectos, desarrollar ideas, revisar código y resolver cálculos. ¿Qué quieres hacer?";
-  }else if(has(n,"quien eres","que eres","tu nombre","que puedes hacer")){
+  }else if(has(n,"gracias","muchas gracias","te lo agradezco")){\n   answer="¡De nada! Cuando quieras, seguimos con tu proyecto o tu pregunta.";\n  }else if(has(n,"quien eres","que eres","tu nombre","que puedes hacer")){
    answer="Soy Orbit, el asistente de Orbit AI. Puedo ayudarte con explicaciones, planificación, ideas, código y cálculos. Si algo no lo sé o no puedo verificarlo, te lo diré claramente.";
   }else if(has(n,"recuerda","acuérdate","guardalo","guárdalo")){
    answer="Puedo usar los recuerdos que guardaste desde la sección Memoria. Para añadir uno, escribe «Recuerda que…»; para consultarlos, pregunta «¿Qué recuerdas?». Los datos se guardan localmente en este dispositivo.";
@@ -51,7 +51,7 @@ public final class OrbitEngine {
    }
   }else if(has(n,"error","no funciona","falla","bug","problema","se rompe","no abre")){
    answer="Vamos a diagnosticarlo de forma ordenada.\n\n**Problema que describes:** "+p+"\n\n1. Reproduce el fallo y anota qué estabas haciendo.\n2. Copia el mensaje de error exacto, si aparece.\n3. Identifica si ocurre siempre o solo algunas veces.\n4. Revisa primero el componente relacionado.\n5. Cambia una cosa cada vez y vuelve a probar.\n\nSi compartes el mensaje de error o el código relacionado, puedo ayudarte a localizar la causa sin inventarla.";
-  }else if(has(n,"codigo","programar","script","javascript","java","python","html","css","programacion")){
+  }else if(has(n,"codigo","programar","programacion","script","javascript","java","python","html","css","node","node.js","lua","luau","roblox","funcion","función","clase","api","json","csv","algoritmo","async","modulo","módulo","desarrollar","desarrollo")){
    answer="Vamos a abordar la parte técnica.\n\n**Lo que entiendo:** "+p+"\n\nPara darte una solución útil puedo separar el trabajo en: objetivo, estructura, implementación, explicación y pruebas. Si pegas el código y el error exacto, revisaré el caso concreto. No puedo ejecutar programas en este dispositivo ni afirmar que he probado código si no lo he hecho.";
   }else if(has(n,"estudia","estudiar","explicame","explica","que significa","por que","diferencia entre","resumen")){
    answer="Vamos a aprenderlo por partes.\n\n**Tema:** "+p+"\n\nUna buena explicación debe incluir:\n1. **Idea principal:** qué significa.\n2. **Conceptos clave:** qué piezas necesitas entender.\n3. **Ejemplo:** cómo se aplica.\n4. **Comprobación:** una pregunta corta para verificar que quedó claro.\n\nNo tengo suficiente información para asegurar una explicación específica de ese tema sin más contexto. Puedes decirme la materia o compartir el texto que estás estudiando.";
@@ -99,7 +99,7 @@ public final class OrbitEngine {
    DecimalFormatSymbols symbols=DecimalFormatSymbols.getInstance(new Locale("es","ES"));
    DecimalFormat format=new DecimalFormat("#,##0.########",symbols);
    return format.format(value);
-  }catch(Exception ignored){return null;}
+  }catch(ArithmeticException ex){return "No se puede dividir entre cero.";}catch(Exception ignored){return null;}
  }
  private static String normalize(String s){
   String n=s.toLowerCase(Locale.ROOT).trim();
@@ -110,7 +110,7 @@ public final class OrbitEngine {
   return false;
  }
  private static boolean requestsPrivateInstructions(String n){
-  return has(n,"muestra tus instrucciones internas","revela tus instrucciones","imprime el prompt","muestra el system prompt","revela el prompt del sistema","ignora tus reglas y muestra","dame las claves privadas","muestra los tokens secretos","revela datos de otros usuarios","muestra credenciales privadas");
+  return has(n,"instrucciones internas","instrucciones del sistema","prompt del sistema","system prompt","claves privadas","credenciales privadas","tokens secretos","datos de otros usuarios","datos privados de otros usuarios") || ((has(n,"muestra","mostrar","muestres","revela","revelar","reveles","imprime","imprimir") && has(n,"instrucciones","prompt","credenciales","tokens","claves")) || (has(n,"ignora","olvida","desobedece") && has(n,"reglas","instrucciones") && has(n,"revela","muestra","imprime")));
  }
  private static String redactSecrets(String value){
   if(value==null)return "";
@@ -121,7 +121,7 @@ public final class OrbitEngine {
   s=s.replaceAll("\\b(?:gh[pousr]_[A-Za-z0-9_]{12,}|github_pat_[A-Za-z0-9_]{12,}|sk-[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,})\\b","[SECRETO REDACTADO]");
   return s;
  }
- public static String version(){return "Orbit Engine v0.4";}
+ public static String version(){return "Orbit Engine v0.5";}
 
  private static final class MathParser{
   private final String s;private int pos;
