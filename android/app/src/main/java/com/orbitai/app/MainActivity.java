@@ -63,7 +63,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     android.content.SharedPreferences prefs=getSharedPreferences("orbit_auth_store",MODE_PRIVATE);
     String stored=prefs.getString(key,null);
     if(stored==null)return null;
-    if(stored.startsWith("enc:v1:"))return decryptAuthValue(stored);
+    if(stored.startsWith("enc:v1:")){String plain=decryptAuthValue(stored);validateAuthJson(key,plain);return plain;}
     validateAuthJson(key,stored);
     String migrated=encryptAuthValue(stored);
     if(!prefs.edit().putString(key,migrated).commit())return null;
