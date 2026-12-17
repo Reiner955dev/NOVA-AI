@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 android { namespace 'com.orbitai.app'; compileSdk 35
  buildFeatures { buildConfig true }
- defaultConfig { applicationId 'com.orbitai.app'; minSdk 23; targetSdk 35; versionCode 15; versionName '1.2.0'
+ defaultConfig { applicationId 'com.orbitlive.studio'; minSdk 23; targetSdk 35; versionCode 16; versionName '1.2.1'
  buildConfigField 'long', 'BUILD_TIME', System.currentTimeMillis() + 'L' }
 }
 dependencies {
