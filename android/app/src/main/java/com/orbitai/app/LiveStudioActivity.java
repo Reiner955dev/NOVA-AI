@@ -132,7 +132,7 @@ public class LiveStudioActivity extends ComponentActivity {
   LinearLayout center=buildPreviewPanel();
   LinearLayout.LayoutParams centerParams=new LinearLayout.LayoutParams(-1,0,1);centerParams.setMargins(0,dp(9),0,dp(9));
   workspace.addView(center,centerParams);
-  workspace.addView(buildToolsPanel(),new LinearLayout.LayoutParams(-1,dp(194)));
+  workspace.addView(buildToolsPanel(),new LinearLayout.LayoutParams(-1,dp(250)));
   root.addView(workspace,new LinearLayout.LayoutParams(-1,0,1));
  }
  private LinearLayout buildScenesPanel(boolean desktop){
@@ -194,7 +194,7 @@ public class LiveStudioActivity extends ComponentActivity {
   if(cameraProvider!=null)cameraProvider.unbindAll();cameraRunning=false;
   stopMicMeter();
   desktopMode=!desktopMode;buildInterface();
-  if(wasCameraRunning||ContextCompat.checkSelfPermission(this,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)startCamera();
+  if(wasCameraRunning)startCamera();
   Toast.makeText(this,desktopMode?"Modo escritorio activado":"Modo móvil activado",Toast.LENGTH_SHORT).show();
  }
  private void renderScenes(){
