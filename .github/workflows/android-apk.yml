@@ -13,6 +13,7 @@ on:
     branches:
       - 'release/**'
       - 'feature/orbit-blue-green-mobile'
+      - 'feature/orbit-ui-ai-foundation'
     paths:
       - 'android/**'
       - 'public/**'
