@@ -1,9 +1,9 @@
 {
-  "version": "1.1.2",
+  "version": "1.1.3",
   "notes": [
-    "Corrección de barras de navegación Android: Atrás, Inicio y Recientes quedan fuera del contenido",
-    "Ajuste de insets reales para barra de estado, recortes y teclado sin doble espacio",
-    "Diseño móvil adaptable a pantallas pequeñas y menú lateral"
+    "Corrección de insets Android: el sistema gestiona las barras y el teclado sin padding duplicado",
+    "Diseño móvil mobile-first con altura flexible y desplazamiento interno correcto",
+    "Ajustes para pantallas estrechas, chat, compositor, menú y formularios"
   ],
   "force": false
 }
