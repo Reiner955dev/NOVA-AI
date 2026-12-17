@@ -75,33 +75,35 @@ jobs:
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           mkdir -p release
-          cp "$APK" release/Orbit-AI-v1.1.1.apk
-          sha256sum release/Orbit-AI-v1.1.1.apk | tee release/SHA256SUMS.txt
+          cp "$APK" release/Orbit-AI-v1.1.2.apk
+          sha256sum release/Orbit-AI-v1.1.2.apk | tee release/SHA256SUMS.txt
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Orbit-AI-${{ github.run_number }}
           path: |
-            release/Orbit-AI-v1.1.1.apk
+            release/Orbit-AI-v1.1.2.apk
             release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish GitHub Release
-        if: github.ref == 'refs/tags/v1.1.1'
+        if: github.ref == 'refs/tags/v1.1.2'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           name: Orbit AI ${{ github.ref_name }}
           target_commitish: ${{ github.sha }}
           body: |
-            ## Orbit AI 1.1.1 — diseño móvil, evaluación del motor y actualización inteligente
+            ## Orbit AI 1.1.2 — diseño móvil, evaluación del motor y actualización inteligente
 
             Esta compilación ejecuta la batería de 126 evaluaciones del motor local, valida los scripts web y Android, construye el APK y adjunta el informe de evaluación como artefacto de Actions.
 
             ### Validaciones
             - Sintaxis JavaScript y JSON de la interfaz.
+            - Insets Android para barras del sistema, recortes de pantalla y teclado.
+            - Diseño móvil sin barra de estado simulada ni safe-area duplicada.
             - Compilación de OrbitEngine y ejecución de 126 casos de regresión.
             - Compilación del APK Android.
             - Verificación de existencia del APK y suma SHA-256.
@@ -115,5 +117,5 @@ jobs:
           overwrite_files: true
           fail_on_unmatched_files: true
           files: |
-            release/Orbit-AI-v1.1.1.apk
+            release/Orbit-AI-v1.1.2.apk
             release/SHA256SUMS.txt
