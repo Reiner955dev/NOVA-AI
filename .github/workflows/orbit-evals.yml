@@ -3,10 +3,13 @@ name: Orbit Engine Evaluations
 on:
   push:
     branches:
-      - release/v1.0.0
+      - main
+      - "release/**"
     paths:
       - "evals/**"
       - "android/app/src/main/java/com/orbitai/app/OrbitEngine.java"
+      - "android/app/src/main/java/com/orbitai/app/OrbitReasoner.java"
+      - ".github/workflows/orbit-evals.yml"
   workflow_dispatch:
 
 permissions:
@@ -27,7 +30,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Ejecutar línea base
+      - name: Ejecutar evaluaciones de Orbit Engine
         run: python evals/run.py
       - name: Guardar informe
         if: always()
