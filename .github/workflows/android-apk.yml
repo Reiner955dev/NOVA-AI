@@ -77,25 +77,25 @@ jobs:
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           mkdir -p release
-          cp "$APK" release/Orbit-AI-v1.1.2.apk
-          sha256sum release/Orbit-AI-v1.1.2.apk | tee release/SHA256SUMS.txt
+          cp "$APK" release/Orbit-AI-v1.2.0.apk
+          sha256sum release/Orbit-AI-v1.2.0.apk | tee release/SHA256SUMS.txt
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Orbit-AI-${{ github.run_number }}
           path: |
-            release/Orbit-AI-v1.1.2.apk
+            release/Orbit-AI-v1.2.0.apk
             release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/release/v1.0.0' || github.ref == 'refs/tags/v1.1.2'
+        if: github.ref == 'refs/heads/release/v1.0.0' || github.ref == 'refs/tags/v1.2.0'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.2
-          name: Orbit AI v1.1.2
+          tag_name: v1.2.0
+          name: Orbit AI v1.2.0
           target_commitish: ${{ github.sha }}
           body: |
             ## Orbit AI 1.1.2 — navegación Android, identidad visual y documentación
@@ -121,5 +121,5 @@ jobs:
           overwrite_files: true
           fail_on_unmatched_files: true
           files: |
-            release/Orbit-AI-v1.1.2.apk
+            release/Orbit-AI-v1.2.0.apk
             release/SHA256SUMS.txt
