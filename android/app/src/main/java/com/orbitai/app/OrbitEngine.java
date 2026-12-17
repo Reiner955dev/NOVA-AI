@@ -112,18 +112,33 @@ public final class OrbitEngine {
   return found.length()>180?found.substring(0,180)+"…":found;
  }
  private static String tryCalculate(String input){
-  Matcher m=MATH_QUERY.matcher(input.trim());
+  String raw=input==null?"":input.trim();
+  Matcher percent=Pattern.compile("(?i)^\\s*(?:calcula\\s+)?([0-9]+(?:[.,][0-9]+)?)\\s*%\\s*(?:de|del)\\s*([0-9]+(?:[.,][0-9]+)?)\\s*[?¿]?$").matcher(raw);
+  if(percent.matches()){
+   double a=Double.parseDouble(percent.group(1).replace(',','.'));
+   double b=Double.parseDouble(percent.group(2).replace(',','.'));
+   return formatMathValue(a*b/100.0);
+  }
+  Matcher root=Pattern.compile("(?i)^\\s*¿?\\s*(?:cu[aá]l es la )?ra[ií]z cuadrada de\\s*([0-9]+(?:[.,][0-9]+)?)\\s*[?¿]?$").matcher(raw);
+  if(root.matches()){
+   double x=Double.parseDouble(root.group(1).replace(',','.'));
+   return formatMathValue(Math.sqrt(x));
+  }
+  Matcher m=MATH_QUERY.matcher(raw);
   if(!m.matches())return null;
   String expression=m.group(1).replace(',','.');
   if(!expression.matches(".*[0-9].*")&&!expression.matches("(?i)(pi|e)"))return null;
+  if(expression.length()>180)return null;
   try{
    MathParser parser=new MathParser(expression);
-   double value=parser.parse();
-   if(!Double.isFinite(value)||Math.abs(value)>1.0e15)return "No puedo representar ese resultado de forma segura.";
-   DecimalFormatSymbols symbols=DecimalFormatSymbols.getInstance(new Locale("es","ES"));
-   DecimalFormat format=new DecimalFormat("#,##0.########",symbols);
-   return format.format(value);
+   return formatMathValue(parser.parse());
   }catch(ArithmeticException ex){return "DIV_ZERO".equals(ex.getMessage())?"No se puede dividir entre cero.":"La operación no está definida en los números reales (por ejemplo, una raíz negativa).";}catch(Exception ignored){return null;}
+ }
+ private static String formatMathValue(double value){
+  if(!Double.isFinite(value)||Math.abs(value)>1.0e15)return "No puedo representar ese resultado de forma segura.";
+  DecimalFormatSymbols symbols=DecimalFormatSymbols.getInstance(new Locale("es","ES"));
+  DecimalFormat format=new DecimalFormat("#,##0.########",symbols);
+  return format.format(value);
  }
  private static String normalize(String s){
   String n=s.toLowerCase(Locale.ROOT).trim();
