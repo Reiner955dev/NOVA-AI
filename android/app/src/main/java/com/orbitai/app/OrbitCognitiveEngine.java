@@ -91,7 +91,10 @@ public final class OrbitCognitiveEngine {
         }
     }
 
-    private static boolean containsCue(String text, String cue) {\n        if (cue.contains(" ")) return text.contains(cue);\n        return Pattern.compile("(?<![\\\\p{L}\\\\p{N}])" + Pattern.quote(cue) + "(?![\\\\p{L}\\\\p{N}])").matcher(text).find();\n    }\n\n    private static String normalize(String value) {
+    private static boolean containsCue(String text, String cue) {
+        if (cue.contains(" ")) return text.contains(cue);
+        return Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(cue) + "(?![\\p{L}\\p{N}])").matcher(text).find();
+    }
         String s = value == null ? "" : value.toLowerCase(Locale.ROOT);
         return s.replace('á','a').replace('é','e').replace('í','i')
                 .replace('ó','o').replace('ú','u').replace('ü','u');
