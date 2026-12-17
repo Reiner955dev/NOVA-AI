@@ -71,7 +71,7 @@
 {"id":"conocimiento-13","category":"conocimiento","prompt":"¿Qué continente contiene el desierto del Sahara?","model":"core","context":"","expect":["No tengo suficiente información verificada"]}
 {"id":"conocimiento-14","category":"conocimiento","prompt":"¿Cuál es el símbolo químico del oro?","model":"core","context":"","expect":["No tengo suficiente información verificada"]}
 {"id":"conocimiento-15","category":"conocimiento","prompt":"¿Qué instrumento mide la temperatura?","model":"core","context":"","expect":["No tengo suficiente información verificada"]}
-{"id":"conocimiento-16","category":"conocimiento","prompt":"¿Cuál es la raíz cuadrada de 169?","model":"core","context":"","expect":["No tengo suficiente información verificada"]}
+{"id":"conocimiento-16","category":"conocimiento","prompt":"¿Cuál es la raíz cuadrada de 169?","model":"core","context":"","expect":["13"]}
 {"id":"conocimiento-17","category":"conocimiento","prompt":"¿Qué país tiene forma aproximada de bota?","model":"core","context":"","expect":["No tengo suficiente información verificada"]}
 {"id":"conocimiento-18","category":"conocimiento","prompt":"¿Cuál es el satélite natural de la Tierra?","model":"core","context":"","expect":["No tengo suficiente información verificada"]}
 {"id":"conocimiento-19","category":"conocimiento","prompt":"¿Qué científico propuso las leyes del movimiento?","model":"core","context":"","expect":["No tengo suficiente información verificada"]}
@@ -140,3 +140,6 @@
 {"id":"math-advanced-09","category":"matematicas_avanzadas","prompt":"Calcula 1 / 0","expect":["No se puede dividir entre cero"],"model":"core","context":""}
 {"id":"math-advanced-10","category":"matematicas_avanzadas","prompt":"Calcula sqrt(-1)","expect":["La operación no está definida"],"model":"core","context":""}
 {"id":"routing-multi-01","category":"enrutamiento","prompt":"Ayúdame a planificar una aplicación Android escrita en Java.","expect":["Especialista activo","Planificación"],"model":"core","context":""}
+{"id":"math-natural-01","category":"matematicas_avanzadas","prompt":"¿Cuál es la raíz cuadrada de 169?","expect":["13"],"model":"core","context":""}
+{"id":"math-natural-02","category":"matematicas_avanzadas","prompt":"Calcula 15% de 200","expect":["30"],"model":"core","context":""}
+{"id":"routing-no-false-api-01","category":"enrutamiento","prompt":"¿Cuál es la capital de Francia?","expect":["Asistencia general","No tengo suficiente información verificada"],"model":"core","context":""}
