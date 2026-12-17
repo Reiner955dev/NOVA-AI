@@ -356,3 +356,110 @@ $("#orbitImageGrid")?.addEventListener("click",e=>{const b=e.target.closest("[da
 $("#orbitProjectsList")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove-orbit-project]");if(!b)return;orbitProjects.splice(Number(b.dataset.removeOrbitProject),1);if(orbitPersist("orbit_projects_v1",orbitProjects))orbitRenderProjects();});
 $("#orbitMcpList")?.addEventListener("click",e=>{const b=e.target.closest("[data-remove-orbit-mcp]");if(!b)return;orbitMcpServers.splice(Number(b.dataset.removeOrbitMcp),1);if(orbitPersist("orbit_mcp_servers_v1",orbitMcpServers))orbitRenderMcp();});
 orbitRenderImages();orbitRenderProjects();orbitRenderMcp();
+
+
+/* Orbit AI — funciones completas de Imágenes, Proyectos y Complementos MCP.
+   Se guardan localmente; MCP se identifica claramente como pendiente hasta integrar
+   un cliente de protocolo real en el motor nativo. */
+function orbitReadList(key){
+ try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[];}
+ catch{return [];}
+}
+let orbitImages=orbitReadList("orbit_images_v1");
+let orbitProjects=orbitReadList("orbit_projects_v1");
+let orbitMcpServers=orbitReadList("orbit_mcp_servers_v1");
+function orbitPersist(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value));return true;}
+ catch(error){toast("No hay espacio suficiente para guardar estos datos.");return false;}
+}
+function orbitSafeWebUrl(raw){
+ try{const url=new URL(String(raw||"").trim());return ["http:","https:"].includes(url.protocol)&&!url.username&&!url.password?url.href:null;}
+ catch{return null;}
+}
+function orbitRenderImages(){
+ const grid=$("#orbitImageGrid"),empty=$("#orbitImagesEmpty");if(!grid)return;
+ grid.replaceChildren();
+ orbitImages.forEach((item,index)=>{
+  const card=document.createElement("article");card.className="orbit-image-card";
+  const img=document.createElement("img");img.loading="lazy";img.alt=item.title||"Imagen guardada";img.src=item.url;
+  img.addEventListener("error",()=>card.classList.add("image-error"),{once:true});
+  const meta=document.createElement("div");meta.className="orbit-image-meta";
+  const title=document.createElement("b");title.textContent=item.title||"Imagen";
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Eliminar";remove.dataset.removeOrbitImage=String(index);
+  const error=document.createElement("small");error.className="image-error-label";error.textContent="No se pudo cargar esta imagen.";
+  meta.append(title,remove);card.append(img,meta,error);grid.append(card);
+ });
+ empty?.classList.toggle("hidden",orbitImages.length>0);
+}
+function orbitRenderProjects(){
+ const list=$("#orbitProjectsList"),empty=$("#orbitProjectsEmpty");if(!list)return;
+ list.replaceChildren();
+ orbitProjects.forEach((item,index)=>{
+  const card=document.createElement("article");card.className="orbit-project-card";
+  const icon=document.createElement("div");icon.className="orbit-project-icon";icon.textContent="▣";
+  const title=document.createElement("h3");title.textContent=item.name||"Proyecto";
+  const description=document.createElement("p");description.textContent=item.description||"Sin descripción";
+  const date=document.createElement("small");date.textContent="Creado: "+(item.created||"");
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Eliminar proyecto";remove.dataset.removeOrbitProject=String(index);
+  card.append(icon,title,description,date,remove);list.append(card);
+ });
+ empty?.classList.toggle("hidden",orbitProjects.length>0);
+}
+function orbitRenderMcp(){
+ const list=$("#orbitMcpList"),empty=$("#orbitMcpEmpty");if(!list)return;
+ list.replaceChildren();
+ orbitMcpServers.forEach((item,index)=>{
+  const row=document.createElement("div");row.className="memory-item orbit-mcp-item";
+  const details=document.createElement("span");
+  const title=document.createElement("b");title.textContent="⌘ "+(item.name||"Servidor MCP");
+  const url=document.createElement("small");url.textContent=item.url||"";
+  const status=document.createElement("small");status.className="mcp-pending";status.textContent="Guardado · conexión real aún no integrada";
+  details.append(title,document.createElement("br"),url,document.createElement("br"),status);
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Eliminar";remove.dataset.removeOrbitMcp=String(index);
+  row.append(details,remove);list.append(row);
+ });
+ empty?.classList.toggle("hidden",orbitMcpServers.length>0);
+}
+function orbitAddImage(){
+ const raw=prompt("Pega el enlace directo de la imagen (HTTPS o HTTP):");if(raw===null)return;
+ const url=orbitSafeWebUrl(raw);if(!url){toast("Introduce una dirección web válida.");return;}
+ const rawTitle=prompt("Nombre para esta imagen:");if(rawTitle===null)return;
+ const title=rawTitle.trim().slice(0,80)||"Imagen guardada";
+ orbitImages.unshift({url,title,created:new Date().toISOString()});
+ if(orbitPersist("orbit_images_v1",orbitImages)){orbitRenderImages();toast("Imagen guardada.");}
+}
+function orbitAddProject(){
+ const rawName=prompt("Nombre del proyecto:");if(rawName===null)return;
+ const name=rawName.trim().slice(0,80);if(!name){toast("Escribe un nombre para el proyecto.");return;}
+ const rawDescription=prompt("Descripción u objetivo (opcional):");if(rawDescription===null)return;
+ orbitProjects.unshift({name,description:rawDescription.trim().slice(0,1200),created:new Date().toLocaleDateString()});
+ if(orbitPersist("orbit_projects_v1",orbitProjects)){orbitRenderProjects();toast("Proyecto creado.");}
+}
+function orbitAddMcp(){
+ const rawName=prompt("Nombre del servidor MCP:");if(rawName===null)return;
+ const name=rawName.trim().slice(0,80);if(!name){toast("Escribe un nombre para el servidor.");return;}
+ const rawUrl=prompt("Dirección HTTPS/HTTP del servidor MCP:");if(rawUrl===null)return;
+ const url=orbitSafeWebUrl(rawUrl);if(!url){toast("La dirección del servidor no es válida.");return;}
+ if(orbitMcpServers.some(item=>item.url===url)){toast("Ese servidor ya está guardado.");return;}
+ orbitMcpServers.unshift({name,url,created:new Date().toISOString()});
+ if(orbitPersist("orbit_mcp_servers_v1",orbitMcpServers)){orbitRenderMcp();toast("Servidor guardado. La conexión MCP real aún requiere integración.");}
+}
+$("#addOrbitImage")?.addEventListener("click",orbitAddImage);
+$("#addOrbitProject")?.addEventListener("click",orbitAddProject);
+$("#addOrbitMcp")?.addEventListener("click",orbitAddMcp);
+$("#orbitImageGrid")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-remove-orbit-image]");if(!button)return;
+ const index=Number(button.dataset.removeOrbitImage);if(!Number.isInteger(index)||index<0||index>=orbitImages.length)return;
+ orbitImages.splice(index,1);if(orbitPersist("orbit_images_v1",orbitImages))orbitRenderImages();
+});
+$("#orbitProjectsList")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-remove-orbit-project]");if(!button)return;
+ const index=Number(button.dataset.removeOrbitProject);if(!Number.isInteger(index)||index<0||index>=orbitProjects.length)return;
+ orbitProjects.splice(index,1);if(orbitPersist("orbit_projects_v1",orbitProjects))orbitRenderProjects();
+});
+$("#orbitMcpList")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-remove-orbit-mcp]");if(!button)return;
+ const index=Number(button.dataset.removeOrbitMcp);if(!Number.isInteger(index)||index<0||index>=orbitMcpServers.length)return;
+ orbitMcpServers.splice(index,1);if(orbitPersist("orbit_mcp_servers_v1",orbitMcpServers))orbitRenderMcp();
+});
+orbitRenderImages();orbitRenderProjects();orbitRenderMcp();
