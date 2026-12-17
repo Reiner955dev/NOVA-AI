@@ -21,6 +21,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
+import androidx.activity.ComponentActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
@@ -36,7 +37,7 @@ import java.util.concurrent.ExecutionException;
  * CameraX muestra vídeo local real y AudioRecord mide la entrada del micrófono.
  * La captura de audio aún no se mezcla ni se envía a una transmisión.
  */
-public class LiveStudioActivity extends Activity {
+public class LiveStudioActivity extends ComponentActivity {
  private static final int CAMERA_REQUEST=8102, MIC_REQUEST=8103;
  private PreviewView previewView;
  private FrameLayout previewContainer;
