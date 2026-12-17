@@ -40,6 +40,28 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   @JavascriptInterface public String generate(String prompt,String model,String context){return OrbitEngine.generate(prompt,model,context);}
   @JavascriptInterface public String generate(String prompt,String model){return OrbitEngine.generate(prompt,model,"");}
   @JavascriptInterface public String version(){return OrbitEngine.version();}
+  // Almacenamiento nativo persistente para las cuentas locales.
+  // Solo se exponen claves de autenticación; nunca se guarda la contraseña en texto plano.
+  private boolean isAuthStorageKey(String key){
+   return "orbit_local_accounts_v1".equals(key)||"orbit_local_session_v1".equals(key);
+  }
+  @JavascriptInterface public String readAuthStorage(String key){
+   if(!isAuthStorageKey(key))return null;
+   return getSharedPreferences("orbit_auth_store",MODE_PRIVATE).getString(key,null);
+  }
+  @JavascriptInterface public boolean writeAuthStorage(String key,String value){
+   if(!isAuthStorageKey(key)||value==null||value.length()>262144)return false;
+   try{
+    if("orbit_local_accounts_v1".equals(key))new JSONArray(value);
+    else new JSONObject(value);
+    return getSharedPreferences("orbit_auth_store",MODE_PRIVATE).edit().putString(key,value).commit();
+   }catch(Exception e){return false;}
+  }
+  @JavascriptInterface public boolean removeAuthStorage(String key){
+   if(!isAuthStorageKey(key))return false;
+   return getSharedPreferences("orbit_auth_store",MODE_PRIVATE).edit().remove(key).commit();
+  }
+
   @JavascriptInterface public void searchWeb(String rawQuery){
    String query=rawQuery==null?"":rawQuery.trim();
    if(query.isEmpty()||query.length()>300){runOnUiThread(()->new AlertDialog.Builder(MainActivity.this).setMessage("La búsqueda está vacía o es demasiado larga.").setPositiveButton("Aceptar",null).show());return;}

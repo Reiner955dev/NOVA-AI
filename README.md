@@ -77,3 +77,8 @@ El APK debug sirve para pruebas. Para distribuir una versión de producción se 
 El workflow `.github/workflows/android-apk.yml` valida JavaScript y JSON, ejecuta las 110 pruebas, compila Android, verifica el APK y publica el asset configurado en GitHub Releases. El informe de evaluación también se conserva como artefacto de Actions.
 
 La versión oficial publicada actualmente es **1.1.0**. El workflow de esta rama está configurado para actualizar los assets de la etiqueta `v1.1.0`; no se debe reutilizar esa etiqueta para una versión futura sin cambiar primero los números de versión y la configuración del workflow.
+
+
+## Corrección de cuentas locales 1.1.1
+
+En Android, las cuentas y la sesión se guardan en `SharedPreferences` mediante el puente nativo de la aplicación, con respaldo compatible en `localStorage`. La contraseña nunca se almacena en texto plano: se conserva un hash PBKDF2-SHA-256 con salt aleatorio. Las cuentas siguen siendo locales a ese dispositivo; no existe sincronización entre teléfonos ni recuperación remota de contraseñas.

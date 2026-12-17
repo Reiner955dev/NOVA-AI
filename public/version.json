@@ -1,10 +1,9 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "notes": [
-    "Corrección de áreas seguras y cabecera en móviles",
-    "Composer visible sobre la navegación de Android",
-    "Iconos SVG y acciones de respuesta",
-    "Barra de estado propia y actualización inteligente"
+    "Corrección del guardado de cuentas locales en Android",
+    "Persistencia nativa de usuario y sesión",
+    "Contraseñas protegidas con PBKDF2 y salt aleatorio"
   ],
   "force": false
 }

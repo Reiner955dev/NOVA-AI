@@ -1,11 +1,12 @@
-// Autenticación local de Orbit AI 1.1.0: usuario y contraseña, sin Firebase.
+// Autenticación local persistente de Orbit AI 1.1.1.
+// Android usa SharedPreferences como almacenamiento principal; web usa localStorage.
+// La contraseña nunca se guarda en texto plano: solo hash PBKDF2 + salt aleatorio.
 const $ = (selector) => document.querySelector(selector);
 const gate = $("#authGate"), shell = $("#app"), splash = $("#splash");
 const statusNode = $("#authStatus");
 const DB_KEY = "orbit_local_accounts_v1";
 const SESSION_KEY = "orbit_local_session_v1";
 const ITERATIONS = 210000;
-
 function status(message, error = false) {
   if (!statusNode) return;
   statusNode.textContent = message;
@@ -17,21 +18,52 @@ function showGate(show) {
   if (!show) shell?.classList.add("ready");
   splash?.classList.add("done");
 }
+function nativeStorageAvailable() {
+  return typeof window.OrbitEngine?.readAuthStorage === "function"
+    && typeof window.OrbitEngine?.writeAuthStorage === "function";
+}
+function readStored(key) {
+  if (nativeStorageAvailable()) {
+    try {
+      const value = window.OrbitEngine.readAuthStorage(key);
+      if (typeof value === "string" && value.length) return value;
+    } catch { /* Recupera los datos web anteriores si el puente no responde. */ }
+  }
+  try {
+    const legacy = localStorage.getItem(key);
+    if (legacy && nativeStorageAvailable()) {
+      try { window.OrbitEngine.writeAuthStorage(key, legacy); } catch { /* Migración opcional. */ }
+    }
+    return legacy;
+  } catch { return null; }
+}
+function writeStored(key, value) {
+  let nativeSaved = false;
+  if (nativeStorageAvailable()) {
+    try { nativeSaved = window.OrbitEngine.writeAuthStorage(key, value) === true; }
+    catch { nativeSaved = false; }
+    if (!nativeSaved) throw new Error("PERSISTENCE_FAILED");
+  }
+  try { localStorage.setItem(key, value); }
+  catch (error) { if (!nativeSaved) throw error; }
+}
+function removeStored(key) {
+  let nativeRemoved = false;
+  if (typeof window.OrbitEngine?.removeAuthStorage === "function") {
+    try { nativeRemoved = window.OrbitEngine.removeAuthStorage(key) === true; } catch { /* fallback */ }
+  }
+  try { localStorage.removeItem(key); }
+  catch { if (!nativeRemoved) throw new Error("PERSISTENCE_FAILED"); }
+}
 function readAccounts() {
   try {
-    const value = JSON.parse(localStorage.getItem(DB_KEY) || "[]");
+    const value = JSON.parse(readStored(DB_KEY) || "[]");
     return Array.isArray(value) ? value : [];
   } catch { return []; }
 }
-function saveAccounts(accounts) {
-  localStorage.setItem(DB_KEY, JSON.stringify(accounts));
-}
-function normalizeUsername(value) {
-  return value.trim().toLowerCase();
-}
-function validUsername(value) {
-  return /^[a-zA-Z0-9_.-]{3,24}$/.test(value);
-}
+function saveAccounts(accounts) { writeStored(DB_KEY, JSON.stringify(accounts)); }
+function normalizeUsername(value) { return value.trim().toLowerCase(); }
+function validUsername(value) { return /^[a-zA-Z0-9_.-]{3,24}$/.test(value); }
 function toBase64(bytes) {
   let binary = "";
   bytes.forEach(byte => binary += String.fromCharCode(byte));
@@ -41,7 +73,7 @@ function fromBase64(value) {
   return Uint8Array.from(atob(value), char => char.charCodeAt(0));
 }
 async function derivePassword(password, salt) {
-  if (!crypto?.subtle) throw new Error("SECURE_CRYPTO_UNAVAILABLE");
+  if (!globalThis.crypto?.subtle) throw new Error("SECURE_CRYPTO_UNAVAILABLE");
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: ITERATIONS, hash: "SHA-256" }, material, 256);
   return new Uint8Array(bits);
@@ -60,18 +92,17 @@ async function passwordMatches(password, record) {
   return difference === 0;
 }
 function setSignedIn(username) {
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ username, signedInAt: Date.now() }));
+  writeStored(SESSION_KEY, JSON.stringify({ username, signedInAt: Date.now() }));
   const account = readAccounts().find(item => item.username === username);
   const name = account?.displayName || username;
-  const sideName = $("#sideUserName");
-  const accountStatus = $("#accountStatus");
+  const sideName = $("#sideUserName"), accountStatus = $("#accountStatus");
   if (sideName) sideName.textContent = name;
   if (accountStatus) accountStatus.textContent = "@" + username;
   showGate(false);
 }
 function currentSession() {
   try {
-    const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    const session = JSON.parse(readStored(SESSION_KEY) || "null");
     if (!session?.username) return null;
     return readAccounts().some(item => item.username === session.username) ? session : null;
   } catch { return null; }
@@ -99,28 +130,30 @@ $("#authForm")?.addEventListener("submit", async event => {
     const existing = accounts.find(item => item.username === username);
     if (mode === "register") {
       if (existing) return status("Ese nombre de usuario ya está ocupado.", true);
-      status("Protegiendo tu cuenta…");
+      status("Protegiendo y guardando tu cuenta…");
       const record = await passwordRecord(password);
       accounts.push({ username, displayName: username, ...record, createdAt: Date.now() });
       saveAccounts(accounts);
       setSignedIn(username);
-      status("Cuenta creada correctamente.");
+      status("Cuenta creada y guardada correctamente en este dispositivo.");
     } else {
       if (!existing || !(await passwordMatches(password, existing))) return status("Usuario o contraseña incorrectos.", true);
       setSignedIn(username);
       status("Sesión iniciada correctamente.");
     }
   } catch (error) {
-    status(error.message === "SECURE_CRYPTO_UNAVAILABLE"
-      ? "Este dispositivo no permite proteger contraseñas de forma segura. Actualiza Android System WebView e inténtalo de nuevo."
-      : "No se pudo completar el acceso. Inténtalo de nuevo.", true);
-  } finally {
-    button.disabled = false;
-  }
+    if (error.message === "SECURE_CRYPTO_UNAVAILABLE") {
+      status("No está disponible el cifrado seguro. Actualiza Android System WebView e inténtalo de nuevo.", true);
+    } else if (error.message === "PERSISTENCE_FAILED" || error.name === "QuotaExceededError") {
+      status("No se pudo guardar la cuenta en el almacenamiento del dispositivo. Libera espacio y vuelve a intentarlo.", true);
+    } else {
+      status("No se pudo completar el registro. Comprueba los datos e inténtalo de nuevo.", true);
+    }
+  } finally { button.disabled = false; }
 });
 $("#authModeToggle")?.addEventListener("click", () => setMode(mode === "login" ? "register" : "login"));
 $("#authSignOut")?.addEventListener("click", () => {
-  localStorage.removeItem(SESSION_KEY);
+  try { removeStored(SESSION_KEY); } catch { /* La cuenta permanece guardada. */ }
   showGate(true);
   setMode("login");
   status("Has cerrado sesión.");
