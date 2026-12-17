@@ -1,9 +1,9 @@
 {
-  "version": "1.1.3",
+  "version": "1.2.0",
   "notes": [
-    "Corrección de funciones de imágenes, proyectos y complementos MCP en Android",
-    "Mejor adaptación a pantallas estrechas, teclado abierto y orientación horizontal",
-    "Ajustes de accesibilidad, desplazamiento y controles táctiles"
+    "Primera base nativa de Orbit LIVE Studio con vista previa real de cámara mediante CameraX",
+    "Nueva entrada Orbit LIVE Studio en la navegación Android",
+    "Motor de escenas inicial y panel de fuentes; la emisión RTMP aún no está implementada"
   ],
   "force": false
 }
