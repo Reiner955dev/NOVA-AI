@@ -21,6 +21,7 @@ import androidx.webkit.WebViewAssetLoader;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import android.view.WindowManager;
 import androidx.webkit.WebViewClientCompat;
 import java.util.ArrayList;
@@ -99,10 +100,17 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   webView.addJavascriptInterface(new OrbitBridge(),"OrbitEngine");webView.setWebViewClient(new LocalContentClient());webView.setWebChromeClient(new WebChromeClient());
   setContentView(webView);
-  // Android 15 / targetSdk 35: reserve system-bar insets so the WebView never draws beneath status or navigation bars.
+  // Mantiene visibles Atrás, Inicio y Aplicaciones recientes.
+  WindowInsetsControllerCompat barsController=WindowCompat.getInsetsController(getWindow(),getWindow().getDecorView());
+  barsController.setAppearanceLightStatusBars(false);
+  barsController.setAppearanceLightNavigationBars(false);
+  barsController.show(WindowInsetsCompat.Type.systemBars());
+  // Reserva una sola vez status bar, navegación, recortes y teclado.
   ViewCompat.setOnApplyWindowInsetsListener(webView,(view,insets)->{
-   androidx.core.graphics.Insets bars=insets.getInsets(WindowInsetsCompat.Type.systemBars());
-   view.setPadding(0,bars.top,0,bars.bottom);
+   int types=WindowInsetsCompat.Type.systemBars()|WindowInsetsCompat.Type.displayCutout();
+   androidx.core.graphics.Insets bars=insets.getInsets(types);
+   androidx.core.graphics.Insets ime=insets.getInsets(WindowInsetsCompat.Type.ime());
+   view.setPadding(bars.left,bars.top,bars.right,Math.max(bars.bottom,ime.bottom));
    return insets;
   });
   ViewCompat.requestApplyInsets(webView);
