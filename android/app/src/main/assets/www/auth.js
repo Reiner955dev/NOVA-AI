@@ -26,7 +26,10 @@ function readStored(key) {
   if (nativeStorageAvailable()) {
     try {
       const value = window.OrbitEngine.readAuthStorage(key);
-      if (typeof value === "string" && value.length) return value;
+      if (typeof value === "string" && value.length) {
+        try { localStorage.removeItem(key); } catch { /* La copia nativa es la fuente principal. */ }
+        return value;
+      }
     } catch { /* Recupera los datos web anteriores si el puente no responde. */ }
   }
   try {
