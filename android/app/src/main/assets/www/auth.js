@@ -119,8 +119,7 @@ window.OrbitAuth = {
     const account = accounts.find(item => item.username === session.username);
     if (!account) return false;
     account.displayName = String(name || "").trim().slice(0, 28) || account.username;
-    saveAccounts(accounts);
-    return true;
+    try { saveAccounts(accounts); return true; } catch { return false; }
   }
 };
 function currentSession() {
