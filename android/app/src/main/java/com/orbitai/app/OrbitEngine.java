@@ -35,6 +35,11 @@ public final class OrbitEngine {
   String math=tryCalculate(p);
   if(math!=null)return "El resultado es **"+math+"**.\n\nCálculo realizado localmente en tu dispositivo.";
 
+  String profileName=extractProfileName(context);
+  if(has(n,"como me llamo","cual es mi nombre","dime mi nombre","sabes mi nombre")){
+   if(profileName.isEmpty())return "Todavía no tengo tu nombre visible guardado en el perfil.";
+   return "Te llamas **"+profileName+"**.";
+  }
   String symbolic=OrbitReasoner.respond(p,n);
   String previous=previousUserMessage(context,p);
   String answer;
@@ -78,6 +83,18 @@ public final class OrbitEngine {
  }
  private static boolean isFollowUp(String n){
   return has(n,"y despues","y luego","continua","continuemos","sigue","amplia eso","explica eso","que sigue","y eso","hazlo","lo anterior","como te dije");
+ }
+ private static String extractProfileName(String context){
+  if(context==null||context.isEmpty())return "";
+  for(String line:context.split("\\n")){
+   String marker="NOMBRE VISIBLE DEL USUARIO: ";
+   if(line.startsWith(marker)){
+    String name=line.substring(marker.length()).replaceAll("[^\\p{L}\\p{M}0-9 ._'-]","").trim();
+    if(name.equalsIgnoreCase("Mi espacio"))return "";
+    return name.length()>40?name.substring(0,40).trim():name;
+   }
+  }
+  return "";
  }
  private static String previousUserMessage(String context,String current){
   if(context==null||context.isEmpty())return "";
