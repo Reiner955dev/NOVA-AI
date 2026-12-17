@@ -92,7 +92,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
  }
  @Override public void onCreate(Bundle b){super.onCreate(b);
   // Edge-to-edge controlado: los insets reales se aplican una sola vez al WebView.
-  WindowCompat.setDecorFitsSystemWindows(getWindow(),false);
+  WindowCompat.setDecorFitsSystemWindows(getWindow(),true);
   getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
   getWindow().getDecorView().setSystemUiVisibility(0);
   getWindow().setStatusBarColor(Color.rgb(33,33,33));
@@ -112,15 +112,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   barsController.setAppearanceLightStatusBars(false);
   barsController.setAppearanceLightNavigationBars(false);
   barsController.show(WindowInsetsCompat.Type.systemBars());
-  // Reserva una sola vez status bar, navegación, recortes y teclado.
-  ViewCompat.setOnApplyWindowInsetsListener(webView,(view,insets)->{
-   int types=WindowInsetsCompat.Type.systemBars()|WindowInsetsCompat.Type.displayCutout();
-   androidx.core.graphics.Insets bars=insets.getInsets(types);
-   androidx.core.graphics.Insets ime=insets.getInsets(WindowInsetsCompat.Type.ime());
-   view.setPadding(bars.left,bars.top,bars.right,Math.max(bars.bottom,ime.bottom));
-   return insets;
-  });
-  ViewCompat.requestApplyInsets(webView);
+  // Android gestiona las barras del sistema y adjustResize gestiona el teclado.
+  // No añadimos padding manual al WebView: evita duplicar insets y espacio del IME.
   tts=new TextToSpeech(this,this);webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
   // Las actualizaciones se consultan desde el módulo web compartido (version.json), sin duplicar avisos nativos.
  }
