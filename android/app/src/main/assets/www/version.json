@@ -4,8 +4,10 @@
     "Primera base nativa de Orbit LIVE Studio con vista previa real de cámara mediante CameraX",
     "Interfaz adaptable a móvil y modo horizontal de escritorio",
     "Medidor local de nivel de micrófono mediante AudioRecord",
+    "Selector Android de archivos para cargar imágenes y vídeos en la vista previa local",
+    "Las imágenes se muestran como superposición y los vídeos se reproducen en bucle en el monitor local",
     "La captura de micrófono solo mide nivel; no se mezcla ni transmite",
-    "La emisión RTMP, escenas de producción y fuentes multimedia siguen pendientes"
+    "La emisión RTMP, mezcla de audio, escenas de producción y composición avanzada siguen pendientes"
   ],
   "force": false
 }
