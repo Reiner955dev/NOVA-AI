@@ -90,11 +90,11 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub Release
-        if: github.ref == 'refs/tags/v1.1.2'
+        if: github.ref == 'refs/heads/release/v1.0.0' || github.ref == 'refs/tags/v1.1.2'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: Orbit AI ${{ github.ref_name }}
+          tag_name: v1.1.2
+          name: Orbit AI v1.1.2
           target_commitish: ${{ github.sha }}
           body: |
             ## Orbit AI 1.1.2 — navegación Android, identidad visual y documentación
