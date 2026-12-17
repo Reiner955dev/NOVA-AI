@@ -120,3 +120,66 @@ body{padding-top:0!important}
  .orbit-image-card img{height:105px}
  .setting-two{grid-template-columns:1fr}
 }
+
+
+/* Adaptación reforzada: pantallas pequeñas, teclado abierto y orientación horizontal. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*,*::before,*::after{box-sizing:border-box}
+.app-shell,.main,.view{min-width:0}
+.page-view{width:100%;min-width:0;overflow-x:hidden}
+.panel,.page-heading,.panel-head,.memory-item,.orbit-project-card,.orbit-image-card{min-width:0;max-width:100%}
+.panel-head>div,.memory-item>span,.orbit-image-meta b{overflow-wrap:anywhere;word-break:break-word}
+button,input,select,textarea{font:inherit;touch-action:manipulation}
+button{min-width:0}
+@media(max-width:760px){
+ .sidebar{width:min(300px,86vw);max-width:86vw;left:calc(-1 * min(300px,86vw));}
+ .sidebar.open{left:0}
+ .main{min-width:0;width:100%;overflow:hidden}
+ .topbar{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));gap:8px}
+ .crumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .top-actions{flex:0 0 auto;gap:4px}
+ .view,.view.active-view{min-width:0;width:100%;overflow:hidden}
+ .page-view{overflow-y:auto!important;overflow-x:hidden!important;min-height:0;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:max(22px,env(safe-area-inset-bottom))}
+ .page-heading,.page-heading>p{max-width:100%;overflow-wrap:anywhere}
+ .panel{padding:clamp(12px,3.5vw,16px);border-radius:13px}
+ .panel-head{display:flex;align-items:flex-start;flex-wrap:wrap;gap:10px}
+ .panel-head>div{flex:1 1 160px}
+ .panel-head .outline-btn{flex:0 1 auto;min-height:40px}
+ .setting-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .setting-two>div{min-width:0}
+ .settings-select,.setting-two input{width:100%;min-width:0}
+ .orbit-image-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .orbit-image-card img{width:100%;height:clamp(100px,30vw,150px);object-fit:cover}
+ .orbit-project-grid{grid-template-columns:minmax(0,1fr)}
+ .orbit-project-card{overflow-wrap:anywhere}
+ .memory-item{align-items:flex-start;flex-wrap:wrap}
+ .memory-item>span{flex:1 1 150px}
+ .memory-item>button{min-height:38px}
+ .composer-wrap{width:calc(100% - 16px);max-width:850px}
+ .composer textarea{width:100%;min-width:0;max-height:min(32dvh,150px);font-size:16px}
+ .composer-actions button,.icon-btn,.outline-btn,.settings-row{min-height:40px}
+}
+@media(max-width:390px){
+ .page-view{padding-left:10px;padding-right:10px}
+ .setting-two{grid-template-columns:minmax(0,1fr)}
+ .panel-head .outline-btn{width:100%}
+ .orbit-image-grid{gap:7px}
+ .orbit-image-meta{align-items:flex-start;flex-direction:column}
+ .orbit-image-meta button{min-height:36px}
+ .composer-wrap{width:calc(100% - 12px)}
+}
+@media(max-height:520px) and (max-width:900px){
+ .welcome{padding:4px 0;margin:4px 0}
+ .welcome h1{font-size:25px;margin:5px 0}
+ .suggestions{margin-top:8px;gap:6px}
+ .suggestion{min-height:54px;padding:8px}
+ .suggestion small{display:none}
+ .chat-area{padding-top:6px;padding-bottom:6px}
+ .composer-wrap{padding-bottom:4px}
+ .page-view{padding-top:12px;padding-bottom:12px}
+ .page-heading{margin-bottom:12px}
+ .page-heading h1{font-size:25px;margin:7px 0}
+}
+@media(prefers-reduced-motion:reduce){
+ .sidebar,.meter i,.suggestion{transition:none!important;animation:none!important}
+}
