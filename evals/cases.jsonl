@@ -118,9 +118,9 @@
 {"id":"simbolica-08","category":"razonamiento","prompt":"¿Qué es la memoria RAM?","model":"core","context":"","expect":["**Memoria RAM**"]}
 {"id":"logica-01","category":"razonamiento","prompt":"Si llueve entonces el suelo se moja.","model":"core","context":"","expect":["**Regla condicional identificada**"]}
 {"id":"logica-02","category":"razonamiento","prompt":"Si el usuario inicia sesión entonces puede abrir el panel.","model":"core","context":"","expect":["**Regla condicional identificada**"]}
-{"id":"plan-01","category":"planificacion","prompt":"Haz un plan para crear una aplicación Android.","model":"core","context":"","expect":["**Plan de trabajo**"]}
-{"id":"plan-02","category":"planificacion","prompt":"Quiero desarrollar un juego en Roblox, planifica los pasos.","model":"core","context":"","expect":["**Plan de trabajo**"]}
-{"id":"plan-03","category":"planificacion","prompt":"Crea un plan para construir un proyecto de software.","model":"core","context":"","expect":["**Plan de trabajo**"]}
+{"id":"plan-01","category":"planificacion","prompt":"Haz un plan para crear una aplicación Android.","model":"core","context":"","expect":["**Plan de trabajo para tu"]}
+{"id":"plan-02","category":"planificacion","prompt":"Quiero desarrollar un juego en Roblox, planifica los pasos.","model":"core","context":"","expect":["**Plan de trabajo para tu"]}
+{"id":"plan-03","category":"planificacion","prompt":"Crea un plan para construir un proyecto de software.","model":"core","context":"","expect":["**Plan de trabajo para tu"]}
 {"id":"comp-01","category":"razonamiento","prompt":"Diferencia entre Java y JavaScript.","model":"core","context":"","expect":["**Java frente a JavaScript**"]}
 {"id":"comp-02","category":"razonamiento","prompt":"Diferencia entre RAM y ROM.","model":"core","context":"","expect":["**RAM frente a ROM**"]}
 {"id":"comp-03","category":"razonamiento","prompt":"Compara una app y una web.","model":"core","context":"","expect":["**Aplicación web frente a aplicación móvil**"]}

@@ -16,7 +16,7 @@ public final class OrbitReasoner {
         String logic = conditionalReasoning(p);
         if (logic != null) return logic;
         if (containsAny(n, "crea un plan", "haz un plan", "planifica", "pasos para crear",
-                "como crear", "como construir", "quiero desarrollar", "organiza el proyecto"))
+                "como crear", "como construir", "organiza el proyecto"))
             return makePlan(p, n);
         if (containsAny(n, "diferencia entre", "compara", "comparacion entre"))
             return compareConcepts(n);
