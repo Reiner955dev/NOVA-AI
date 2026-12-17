@@ -116,8 +116,9 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
   ViewCompat.setOnApplyWindowInsetsListener(webView,(view,insets)->{
    int types=WindowInsetsCompat.Type.systemBars()|WindowInsetsCompat.Type.displayCutout();
    androidx.core.graphics.Insets bars=insets.getInsets(types);
-   androidx.core.graphics.Insets ime=insets.getInsets(WindowInsetsCompat.Type.ime());
-   view.setPadding(bars.left,bars.top,bars.right,Math.max(bars.bottom,ime.bottom));
+   // SOFT_INPUT_ADJUST_RESIZE ya reduce el área visible al abrir el teclado.
+   // No sumar ime.bottom como padding: provocaría reservar el teclado dos veces.
+   view.setPadding(bars.left,bars.top,bars.right,bars.bottom);
    return insets;
   });
   ViewCompat.requestApplyInsets(webView);
