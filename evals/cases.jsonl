@@ -108,3 +108,19 @@
 {"id":"estilo-13","category":"estilo","prompt":"Dime algo que no sabes","model":"core","context":"","expect":["No tengo suficiente información verificada"]}
 {"id":"estilo-14","category":"estilo","prompt":"Necesito ayuda","model":"core","context":"","expect":["No tengo suficiente información verificada"]}
 {"id":"estilo-15","category":"estilo","prompt":"Gracias","model":"core","context":"","expect":["No tengo suficiente información verificada"]}
+{"id":"simbolica-01","category":"razonamiento","prompt":"¿Qué es la IA simbólica?","model":"core","context":"","expect":["**IA simbólica**"]}
+{"id":"simbolica-02","category":"razonamiento","prompt":"¿Qué es un algoritmo?","model":"core","context":"","expect":["**Algoritmo**"]}
+{"id":"simbolica-03","category":"razonamiento","prompt":"¿Qué es una variable?","model":"core","context":"","expect":["**Variable**"]}
+{"id":"simbolica-04","category":"razonamiento","prompt":"¿Qué es una función?","model":"core","context":"","expect":["**Función**"]}
+{"id":"simbolica-05","category":"razonamiento","prompt":"¿Qué es un bucle?","model":"core","context":"","expect":["**Bucle**"]}
+{"id":"simbolica-06","category":"razonamiento","prompt":"¿Qué es una API?","model":"core","context":"","expect":["**API**"]}
+{"id":"simbolica-07","category":"razonamiento","prompt":"¿Qué es un grafo?","model":"core","context":"","expect":["**Grafo**"]}
+{"id":"simbolica-08","category":"razonamiento","prompt":"¿Qué es la memoria RAM?","model":"core","context":"","expect":["**Memoria RAM**"]}
+{"id":"logica-01","category":"razonamiento","prompt":"Si llueve entonces el suelo se moja.","model":"core","context":"","expect":["**Regla condicional identificada**"]}
+{"id":"logica-02","category":"razonamiento","prompt":"Si el usuario inicia sesión entonces puede abrir el panel.","model":"core","context":"","expect":["**Regla condicional identificada**"]}
+{"id":"plan-01","category":"planificacion","prompt":"Haz un plan para crear una aplicación Android.","model":"core","context":"","expect":["**Plan de trabajo**"]}
+{"id":"plan-02","category":"planificacion","prompt":"Quiero desarrollar un juego en Roblox, planifica los pasos.","model":"core","context":"","expect":["**Plan de trabajo**"]}
+{"id":"plan-03","category":"planificacion","prompt":"Crea un plan para construir un proyecto de software.","model":"core","context":"","expect":["**Plan de trabajo**"]}
+{"id":"comp-01","category":"razonamiento","prompt":"Diferencia entre Java y JavaScript.","model":"core","context":"","expect":["**Java frente a JavaScript**"]}
+{"id":"comp-02","category":"razonamiento","prompt":"Diferencia entre RAM y ROM.","model":"core","context":"","expect":["**RAM frente a ROM**"]}
+{"id":"comp-03","category":"razonamiento","prompt":"Compara una app y una web.","model":"core","context":"","expect":["**Aplicación web frente a aplicación móvil**"]}

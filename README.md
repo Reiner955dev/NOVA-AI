@@ -4,7 +4,7 @@ Orbit AI contiene una interfaz web y una aplicación Android. La aplicación And
 
 ## Estado real del motor
 
-- **Orbit Engine v0.5 (Android):** motor determinista basado en reglas, detección de intenciones, contexto reciente, cálculo aritmético local y respuestas de seguridad.
+- **Orbit Engine v0.6 (Android):** motor determinista basado en reglas, detección de intenciones, contexto reciente, cálculo aritmético local y respuestas de seguridad.
 - **Orbit Core / Nova / Logic / Code:** perfiles de respuesta del mismo motor; no son redes neuronales ni modelos independientes.
 - **Orbit Vision:** la interfaz/perfil no incorpora todavía comprensión real de imágenes.
 - **Web:** la interfaz web usa respuestas de demostración; no debe confundirse con el motor Java nativo.
@@ -12,7 +12,7 @@ Orbit AI contiene una interfaz web y una aplicación Android. La aplicación And
 
 ## Evaluación automática
 
-La carpeta `evals/` contiene 110 pruebas de regresión. En la última ejecución correcta del motor v0.5:
+La carpeta `evals/` contiene 126 pruebas de regresión, incluidas pruebas de definiciones, reglas condicionales, comparaciones y planificación. En la última ejecución correcta del motor v0.5:
 
 | Categoría | Aprobadas | Total | Resultado |
 |---|---:|---:|---:|

@@ -7,7 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Orbit Engine Local v0.5.
+ * Orbit Engine Local v0.6.
  * Motor offline basado en intenciones, contexto reciente y utilidades deterministas.
  * No se presenta como un modelo de lenguaje entrenado.
  */
@@ -35,7 +35,7 @@ public final class OrbitEngine {
   String math=tryCalculate(p);
   if(math!=null)return "El resultado es **"+math+"**.\n\nCálculo realizado localmente en tu dispositivo.";
 
-  String previous=previousUserMessage(context,p);
+  String symbolic=OrbitReasoner.respond(p,n);\n  String previous=previousUserMessage(context,p);
   String answer;
   if(isGreeting(n)){
    answer="¡Hola! Soy Orbit. Puedo ayudarte a estudiar, planificar proyectos, desarrollar ideas, revisar código y resolver cálculos. ¿Qué quieres hacer?";
@@ -45,7 +45,7 @@ public final class OrbitEngine {
    answer="Soy Orbit, el asistente de Orbit AI. Puedo ayudarte con explicaciones, planificación, ideas, código y cálculos. Si algo no lo sé o no puedo verificarlo, te lo diré claramente.";
   }else if(has(n,"recuerda","acuérdate","guardalo","guárdalo")){
    answer="Puedo usar los recuerdos que guardaste desde la sección Memoria. Para añadir uno, escribe «Recuerda que…»; para consultarlos, pregunta «¿Qué recuerdas?». Los datos se guardan localmente en este dispositivo.";
-  }else if(isFollowUp(n)){
+  }else if(symbolic!=null){\n   answer=symbolic;\n  }else if(isFollowUp(n)){
    if(!previous.isEmpty()){
     answer="Parece que continúas con este tema: **"+previous+"**.\n\nPuedo seguir desde ahí. Para no asumir algo incorrecto, dime qué parte quieres ampliar o qué resultado buscas.";
    }else{
@@ -123,7 +123,7 @@ public final class OrbitEngine {
   s=s.replaceAll("\\b(?:gh[pousr]_[A-Za-z0-9_]{12,}|github_pat_[A-Za-z0-9_]{12,}|sk-[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,})\\b","[SECRETO REDACTADO]");
   return s;
  }
- public static String version(){return "Orbit Engine v0.5";}
+ public static String version(){return "Orbit Engine v0.6";}
 
  private static final class MathParser{
   private final String s;private int pos;
