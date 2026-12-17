@@ -267,3 +267,16 @@ body{padding-top:0!important}
 .settings-row span:nth-child(2){display:grid;gap:4px;flex:1}
 .settings-row small{font-size:11px;color:#999}
 @media(max-width:420px){.more-menu{right:8px}.setting-two{gap:10px}}
+
+
+/* Identidad visual y pantalla de carga de Orbit AI 1.1.0 */
+.splash{background:radial-gradient(ellipse at 50% 43%,#303036 0%,#252529 38%,#212121 78%);padding:calc(env(safe-area-inset-top,0px) + 24px) 24px calc(env(safe-area-inset-bottom,0px) + 24px)}
+.splash-content{width:min(340px,100%);display:flex;flex-direction:column;align-items:center;text-align:center}
+.splash-mark{display:block;width:104px;height:104px;object-fit:contain;filter:drop-shadow(0 8px 28px #0008);animation:splash-orbit-float 2.8s ease-in-out infinite}
+.splash-name{display:block!important;margin-top:22px;font:650 34px/1.1 Inter,system-ui,sans-serif;letter-spacing:-1.4px;color:#ececf1}
+.splash-tagline{margin:12px 0 0;color:#a6a6af;font-size:14px;letter-spacing:.15px}
+.splash-loading{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:46px;padding:15px 18px;border:1px solid #45464d;border-radius:999px;background:#2f3036;color:#c7c7cf;font-size:13px}
+.splash-spinner{width:18px;height:18px;border:2px solid #55565e;border-top-color:#ececf1;border-radius:50%;animation:splash-spin .8s linear infinite;flex:0 0 auto}
+@keyframes splash-spin{to{transform:rotate(360deg)}}
+@keyframes splash-orbit-float{50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.splash-mark,.splash-spinner{animation:none}.splash{transition:none}}
