@@ -1,12 +1,27 @@
 {
-  "name": "orbit-ai",
-  "version": "1.1.2",
+  "name": "cart3r-ai",
+  "version": "2.0.0",
   "private": true,
-  "type": "module",
+  "main": "node_modules/expo/AppEntry.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "expo start",
+    "android": "expo run:android",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "expo": "~54.0.0",
+    "expo-status-bar": "~3.0.0",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "llama.rn": "^0.13.0",
+    "@react-native-async-storage/async-storage": "^2.2.0",
+    "expo-file-system": "~19.0.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.2"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

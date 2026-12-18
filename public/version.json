@@ -1,9 +1,0 @@
-{
-  "version": "1.1.2",
-  "notes": [
-    "Corrección de barras de navegación Android: Atrás, Inicio y Recientes quedan fuera del contenido",
-    "Ajuste de insets reales para barra de estado, recortes y teclado sin doble espacio",
-    "Diseño móvil adaptable a pantallas pequeñas y menú lateral"
-  ],
-  "force": false
-}
