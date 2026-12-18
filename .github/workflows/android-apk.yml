@@ -2,9 +2,8 @@ name: CART3R Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, cart3r-ai-rebuild]
-    paths:
-      - '**'
+    branches: [cart3r-ai-rebuild]
+    paths: ['**']
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,9 +14,13 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm install
-      - name: Build APK with EAS
+      - name: Validate Expo config
+        run: npx expo config --type public
+      - name: Build Android APK with EAS
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
         run: |
-          test -n "$EXPO_TOKEN" || (echo "Add EXPO_TOKEN in GitHub repository secrets" && exit 1)
+          test -n "$EXPO_TOKEN" || (echo "Missing EXPO_TOKEN repository secret" && exit 1)
+          test -n "$EAS_PROJECT_ID" || (echo "Missing EAS_PROJECT_ID repository secret" && exit 1)
           npx eas-cli build --platform android --profile preview --non-interactive
