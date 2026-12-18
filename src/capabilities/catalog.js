@@ -1,18 +1,18 @@
-// Deterministic catalog of 10,000 capability definitions (not live service connections).
-const domains = ["reasoning","writing","research","coding","math","data","files","media","productivity","automation"];
-const verbs = ["analyze","summarize","transform","classify","extract","generate","validate","compare","plan","search"];
-const objects = ["text","documents","tables","images","audio","code","datasets","workflows","knowledge","messages"];
-const catalog = [];
-for (let i=0;i<10000;i++) {
-  const domain=domains[Math.floor(i/1000)];
-  const verb=verbs[Math.floor((i%1000)/100)];
-  const object=objects[i%10];
-  catalog.push({id:"cap-"+String(i+1).padStart(5,"0"),domain,action:verb,target:object,description:`${verb} ${object} for ${domain} tasks`,status:"definition-only"});
-}
-export const CAPABILITY_COUNT=catalog.length;
-export const capabilities=catalog;
-export function searchCapabilities(query="",limit=50) {
-  const q=query.trim().toLowerCase();
-  if(!q) return catalog.slice(0,limit);
-  return catalog.filter(x=>(x.id+" "+x.domain+" "+x.action+" "+x.target+" "+x.description).toLowerCase().includes(q)).slice(0,limit);
+// Deterministic catalog: 10 domains x 10 actions x 10 targets x 10 contexts = 10,000 unique definitions.
+// These are capability descriptors, not 10,000 live external integrations.
+const domains=["reasoning","writing","research","coding","math","data","files","media","productivity","automation"];
+const actions=["analyze","summarize","transform","classify","extract","generate","validate","compare","plan","search"];
+const targets=["text","documents","tables","images","audio","code","datasets","workflows","knowledge","messages"];
+const contexts=["personal","academic","business","creative","technical","multilingual","offline","collaborative","secure","batch"];
+export const capabilities=domains.flatMap(domain=>actions.flatMap(action=>targets.flatMap(target=>contexts.map(context=>({
+ id:"cap-"+String(1+domains.indexOf(domain)*1000+actions.indexOf(action)*100+targets.indexOf(target)*10+contexts.indexOf(context)).padStart(5,"0"),
+ domain,action,target,context,
+ description:`${action} ${target} for ${domain} in ${context} context`,
+ status:"definition-only"
+})))));
+export const CAPABILITY_COUNT=capabilities.length;
+export function searchCapabilities(query="",limit=50){
+ const q=query.trim().toLowerCase();
+ if(!q)return capabilities.slice(0,limit);
+ return capabilities.filter(x=>(x.id+" "+x.domain+" "+x.action+" "+x.target+" "+x.context+" "+x.description).toLowerCase().includes(q)).slice(0,limit);
 }
