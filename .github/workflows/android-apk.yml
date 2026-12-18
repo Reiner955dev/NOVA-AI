@@ -12,8 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-      - run: npm install
+      - run: npm install --no-audit --no-fund
       - name: Validate Expo config
         run: npx expo config --type public
       - name: Build Android APK with EAS
