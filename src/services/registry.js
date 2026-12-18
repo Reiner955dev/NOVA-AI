@@ -1,14 +1,11 @@
-// External integrations are intentionally disabled until configured and tested.
-export const services = [
-  {id:"openai-compatible",category:"ai",label:"OpenAI-compatible API",enabled:false,requiresSecret:true},
-  {id:"huggingface",category:"models",label:"Hugging Face model hub",enabled:false,requiresSecret:false},
-  {id:"github",category:"developer",label:"GitHub",enabled:false,requiresSecret:true},
-  {id:"google-drive",category:"storage",label:"Google Drive",enabled:false,requiresSecret:true},
-  {id:"dropbox",category:"storage",label:"Dropbox",enabled:false,requiresSecret:true},
-  {id:"notion",category:"productivity",label:"Notion",enabled:false,requiresSecret:true},
-  {id:"slack",category:"communication",label:"Slack",enabled:false,requiresSecret:true},
-  {id:"discord",category:"communication",label:"Discord",enabled:false,requiresSecret:true},
-  {id:"telegram",category:"communication",label:"Telegram Bot API",enabled:false,requiresSecret:true},
-  {id:"custom-rest",category:"developer",label:"Custom REST connector",enabled:false,requiresSecret:true}
+export const services=[
+{id:"openai-compatible",category:"AI",label:"API compatible con OpenAI",requiresSecret:true,configured:false},
+{id:"github",category:"Desarrollo",label:"GitHub",requiresSecret:true,configured:false},
+{id:"google-drive",category:"Archivos",label:"Google Drive",requiresSecret:true,configured:false},
+{id:"dropbox",category:"Archivos",label:"Dropbox",requiresSecret:true,configured:false},
+{id:"notion",category:"Productividad",label:"Notion",requiresSecret:true,configured:false},
+{id:"slack",category:"Comunicación",label:"Slack",requiresSecret:true,configured:false},
+{id:"discord",category:"Comunicación",label:"Discord",requiresSecret:true,configured:false},
+{id:"telegram",category:"Comunicación",label:"Telegram Bot API",requiresSecret:true,configured:false},
+{id:"custom-rest",category:"Desarrollo",label:"API REST personalizada",requiresSecret:true,configured:false}
 ];
-export function getServiceStatus(id){return services.find(s=>s.id===id)||null;}
